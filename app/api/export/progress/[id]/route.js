@@ -1,23 +1,26 @@
-import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { cookies } from 'next/headers';
-import { prisma } from '@/lib/prisma';
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { cookies } from "next/headers";
+import { prisma } from "@/lib/prisma";
 
 // GET /api/export/progress/[id] - Get export progress by export ID
 export async function GET(request, { params }) {
   try {
     const { supabase } = createClient();
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
 
     if (sessionError || !session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { id } = params; // This is the export ID
 
     if (!id) {
       return NextResponse.json(
-        { error: 'Export ID is required' },
+        { error: "Export ID is required" },
         { status: 400 }
       );
     }
@@ -26,24 +29,25 @@ export async function GET(request, { params }) {
     const exportWithProgress = await prisma.exportHistory.findFirst({
       where: {
         id,
-        userId: session.user.id
+        userId: session.user.id,
       },
       include: {
         progress: {
-          orderBy: { updatedAt: 'asc' }
-        }
-      }
+          orderBy: { updatedAt: "asc" },
+        },
+      },
     });
 
     if (!exportWithProgress) {
       return NextResponse.json(
-        { error: 'Export not found or access denied' },
+        { error: "Export not found or access denied" },
         { status: 404 }
       );
     }
 
     // Get the latest progress
-    const latestProgress = exportWithProgress.progress[exportWithProgress.progress.length - 1];
+    const latestProgress =
+      exportWithProgress.progress[exportWithProgress.progress.length - 1];
 
     return NextResponse.json({
       success: true,
@@ -54,14 +58,13 @@ export async function GET(request, { params }) {
         createdAt: exportWithProgress.createdAt,
         completedAt: exportWithProgress.completedAt,
         currentProgress: latestProgress,
-        progressHistory: exportWithProgress.progress
-      }
+        progressHistory: exportWithProgress.progress,
+      },
     });
-
   } catch (error) {
-    console.error('Export progress GET by ID error:', error);
+    console.error("Export progress GET by ID error:", error);
     return NextResponse.json(
-      { error: 'Failed to fetch export progress', details: error.message },
+      { error: "Failed to fetch export progress", details: error.message },
       { status: 500 }
     );
   }
@@ -71,10 +74,13 @@ export async function GET(request, { params }) {
 export async function PUT(request, { params }) {
   try {
     const { supabase } = createClient();
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
 
     if (sessionError || !session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { id } = params; // This is the export ID
@@ -82,7 +88,7 @@ export async function PUT(request, { params }) {
 
     if (!id) {
       return NextResponse.json(
-        { error: 'Export ID is required' },
+        { error: "Export ID is required" },
         { status: 400 }
       );
     }
@@ -91,47 +97,47 @@ export async function PUT(request, { params }) {
     const exportRecord = await prisma.exportHistory.findFirst({
       where: {
         id,
-        userId: session.user.id
-      }
+        userId: session.user.id,
+      },
     });
 
     if (!exportRecord) {
       return NextResponse.json(
-        { error: 'Export not found or access denied' },
+        { error: "Export not found or access denied" },
         { status: 404 }
       );
     }
 
-    const {
-      stage,
-      progressPercent,
-      message,
-      estimatedCompletion
-    } = body;
+    const { stage, progressPercent, message, estimatedCompletion } = body;
 
     // Validate required fields
     if (!stage) {
-      return NextResponse.json(
-        { error: 'Stage is required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Stage is required" }, { status: 400 });
     }
 
     // Validate progress percent
-    if (progressPercent !== undefined && (progressPercent < 0 || progressPercent > 100)) {
+    if (
+      progressPercent !== undefined &&
+      (progressPercent < 0 || progressPercent > 100)
+    ) {
       return NextResponse.json(
-        { error: 'Progress percent must be between 0 and 100' },
+        { error: "Progress percent must be between 0 and 100" },
         { status: 400 }
       );
     }
 
     // Validate stage
-    const validStages = ['initialization', 'data_collection', 'processing', 'file_generation', 'completion', 'cleanup', 'error'];
+    const validStages = [
+      "initialization",
+      "data_collection",
+      "processing",
+      "file_generation",
+      "completion",
+      "cleanup",
+      "error",
+    ];
     if (!validStages.includes(stage)) {
-      return NextResponse.json(
-        { error: 'Invalid stage' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid stage" }, { status: 400 });
     }
 
     // Create new progress record
@@ -140,24 +146,26 @@ export async function PUT(request, { params }) {
       stage,
       ...(progressPercent !== undefined && { progressPercent }),
       ...(message && { message }),
-      ...(estimatedCompletion && { estimatedCompletion: new Date(estimatedCompletion) })
+      ...(estimatedCompletion && {
+        estimatedCompletion: new Date(estimatedCompletion),
+      }),
     };
 
     const progress = await prisma.exportProgress.create({
-      data: progressData
+      data: progressData,
     });
 
     // Update export status based on progress
     let newStatus = exportRecord.status;
     let updateData = {};
 
-    if (progressPercent === 0 && stage === 'initialization') {
-      newStatus = 'processing';
-    } else if (progressPercent === 100 || stage === 'completion') {
-      newStatus = 'completed';
+    if (progressPercent === 0 && stage === "initialization") {
+      newStatus = "processing";
+    } else if (progressPercent === 100 || stage === "completion") {
+      newStatus = "completed";
       updateData.completedAt = new Date();
-    } else if (stage === 'error') {
-      newStatus = 'failed';
+    } else if (stage === "error") {
+      newStatus = "failed";
       if (message) {
         updateData.errorMessage = message;
       }
@@ -167,7 +175,7 @@ export async function PUT(request, { params }) {
       updateData.status = newStatus;
       await prisma.exportHistory.update({
         where: { id },
-        data: updateData
+        data: updateData,
       });
     }
 
@@ -176,24 +184,23 @@ export async function PUT(request, { params }) {
       where: { id },
       include: {
         progress: {
-          orderBy: { updatedAt: 'desc' },
-          take: 1
-        }
-      }
+          orderBy: { updatedAt: "desc" },
+          take: 1,
+        },
+      },
     });
 
     return NextResponse.json({
       success: true,
       data: {
         progress,
-        export: updatedExport
-      }
+        export: updatedExport,
+      },
     });
-
   } catch (error) {
-    console.error('Export progress PUT error:', error);
+    console.error("Export progress PUT error:", error);
     return NextResponse.json(
-      { error: 'Failed to update export progress', details: error.message },
+      { error: "Failed to update export progress", details: error.message },
       { status: 500 }
     );
   }

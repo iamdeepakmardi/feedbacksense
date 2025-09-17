@@ -1,42 +1,51 @@
-import { NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase/client'
-import { prisma } from '@/lib/prisma'
+import { NextResponse } from "next/server";
+import { supabase } from "@/lib/supabase/client";
+import { prisma } from "@/lib/prisma";
 
 export async function POST(request) {
   try {
     // Get the authorization header
-    const authHeader = request.headers.get('authorization')
-    const userAgent = request.headers.get('user-agent')
-    const forwardedFor = request.headers.get('x-forwarded-for')
-    const realIp = request.headers.get('x-real-ip')
-    
-    // Get IP address (try different headers)
-    const clientIp = forwardedFor?.split(',')[0] || realIp || 'unknown'
+    const authHeader = request.headers.get("authorization");
+    const userAgent = request.headers.get("user-agent");
+    const forwardedFor = request.headers.get("x-forwarded-for");
+    const realIp = request.headers.get("x-real-ip");
 
-    let user
-    
+    // Get IP address (try different headers)
+    const clientIp = forwardedFor?.split(",")[0] || realIp || "unknown";
+
+    let user;
+
     // If no auth header, try to get user from cookies (for client-side calls)
     if (!authHeader) {
-      const { data: { user: cookieUser }, error } = await supabase.auth.getUser()
+      const {
+        data: { user: cookieUser },
+        error,
+      } = await supabase.auth.getUser();
       if (error || !cookieUser) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
-      user = cookieUser
+      user = cookieUser;
     } else {
       // Verify the JWT token
-      const token = authHeader.replace('Bearer ', '')
-      const { data: { user: tokenUser }, error } = await supabase.auth.getUser(token)
-      
+      const token = authHeader.replace("Bearer ", "");
+      const {
+        data: { user: tokenUser },
+        error,
+      } = await supabase.auth.getUser(token);
+
       if (error || !tokenUser) {
-        return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
+        return NextResponse.json({ error: "Invalid token" }, { status: 401 });
       }
-      user = tokenUser
+      user = tokenUser;
     }
 
-    const { action, details } = await request.json()
+    const { action, details } = await request.json();
 
     if (!action) {
-      return NextResponse.json({ error: 'Action is required' }, { status: 400 })
+      return NextResponse.json(
+        { error: "Action is required" },
+        { status: 400 }
+      );
     }
 
     // Log the activity
@@ -46,52 +55,57 @@ export async function POST(request) {
         action,
         details: details || {},
         ipAddress: clientIp,
-        userAgent: userAgent || 'unknown'
-      }
-    })
+        userAgent: userAgent || "unknown",
+      },
+    });
 
-    return NextResponse.json({ success: true, id: activityLog.id })
-
+    return NextResponse.json({ success: true, id: activityLog.id });
   } catch (error) {
-    console.error('Error logging activity:', error)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error("Error logging activity:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
 
 export async function GET(request) {
   try {
     // Get the authorization header
-    const authHeader = request.headers.get('authorization')
-    
-    let user
-    
+    const authHeader = request.headers.get("authorization");
+
+    let user;
+
     // If no auth header, try to get user from cookies
     if (!authHeader) {
-      const { data: { user: cookieUser }, error } = await supabase.auth.getUser()
+      const {
+        data: { user: cookieUser },
+        error,
+      } = await supabase.auth.getUser();
       if (error || !cookieUser) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       }
-      user = cookieUser
+      user = cookieUser;
     } else {
       // Verify the JWT token
-      const token = authHeader.replace('Bearer ', '')
-      const { data: { user: tokenUser }, error } = await supabase.auth.getUser(token)
-      
+      const token = authHeader.replace("Bearer ", "");
+      const {
+        data: { user: tokenUser },
+        error,
+      } = await supabase.auth.getUser(token);
+
       if (error || !tokenUser) {
-        return NextResponse.json({ error: 'Invalid token' }, { status: 401 })
+        return NextResponse.json({ error: "Invalid token" }, { status: 401 });
       }
-      user = tokenUser
+      user = tokenUser;
     }
 
     // Get query parameters
-    const url = new URL(request.url)
-    const limit = parseInt(url.searchParams.get('limit')) || 50
-    const offset = parseInt(url.searchParams.get('offset')) || 0
+    const url = new URL(request.url);
+    const limit = parseInt(url.searchParams.get("limit")) || 50;
+    const offset = parseInt(url.searchParams.get("offset")) || 0;
 
     // Fetch activity logs for the user
     const activities = await prisma.activityLog.findMany({
       where: { userId: user.id },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
       take: limit,
       skip: offset,
       select: {
@@ -100,14 +114,14 @@ export async function GET(request) {
         details: true,
         ipAddress: true,
         userAgent: true,
-        createdAt: true
-      }
-    })
+        createdAt: true,
+      },
+    });
 
     // Get total count for pagination
     const total = await prisma.activityLog.count({
-      where: { userId: user.id }
-    })
+      where: { userId: user.id },
+    });
 
     return NextResponse.json({
       activities,
@@ -115,12 +129,11 @@ export async function GET(request) {
         total,
         limit,
         offset,
-        hasMore: offset + limit < total
-      }
-    })
-
+        hasMore: offset + limit < total,
+      },
+    });
   } catch (error) {
-    console.error('Error fetching activity logs:', error)
-    return NextResponse.json({ error: error.message }, { status: 500 })
+    console.error("Error fetching activity logs:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }

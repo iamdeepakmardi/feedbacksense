@@ -1,168 +1,193 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabase/client'
+import { useState, useEffect } from "react";
+import { supabase } from "@/lib/supabase/client";
 
-export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate }) {
+export default function EditFeedbackModal({
+  feedback,
+  isOpen,
+  onClose,
+  onUpdate,
+}) {
   const [formData, setFormData] = useState({
-    content: '',
-    category: '',
-    status: '',
-    priority: '',
-    source: ''
-  })
-  const [notes, setNotes] = useState([])
-  const [newNote, setNewNote] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [activeTab, setActiveTab] = useState('details')
-  const [editHistory, setEditHistory] = useState([])
+    content: "",
+    category: "",
+    status: "",
+    priority: "",
+    source: "",
+  });
+  const [notes, setNotes] = useState([]);
+  const [newNote, setNewNote] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeTab, setActiveTab] = useState("details");
+  const [editHistory, setEditHistory] = useState([]);
 
   const categories = [
-    { value: 'general_inquiry', label: 'General Inquiry' },
-    { value: 'product_feedback', label: 'Product Feedback' },
-    { value: 'service_complaint', label: 'Service Complaint' },
-    { value: 'billing_issue', label: 'Billing Issue' },
-    { value: 'technical_support', label: 'Technical Support' },
-    { value: 'feature_request', label: 'Feature Request' },
-    { value: 'bug_report', label: 'Bug Report' },
-    { value: 'compliment', label: 'Compliment' }
-  ]
+    { value: "general_inquiry", label: "General Inquiry" },
+    { value: "product_feedback", label: "Product Feedback" },
+    { value: "service_complaint", label: "Service Complaint" },
+    { value: "billing_issue", label: "Billing Issue" },
+    { value: "technical_support", label: "Technical Support" },
+    { value: "feature_request", label: "Feature Request" },
+    { value: "bug_report", label: "Bug Report" },
+    { value: "compliment", label: "Compliment" },
+  ];
 
   const statusOptions = [
-    { value: 'new', label: 'New' },
-    { value: 'in_review', label: 'In Review' },
-    { value: 'resolved', label: 'Resolved' },
-    { value: 'archived', label: 'Archived' }
-  ]
+    { value: "new", label: "New" },
+    { value: "in_review", label: "In Review" },
+    { value: "resolved", label: "Resolved" },
+    { value: "archived", label: "Archived" },
+  ];
 
   const priorityOptions = [
-    { value: 'high', label: 'High' },
-    { value: 'medium', label: 'Medium' },
-    { value: 'low', label: 'Low' }
-  ]
+    { value: "high", label: "High" },
+    { value: "medium", label: "Medium" },
+    { value: "low", label: "Low" },
+  ];
 
   useEffect(() => {
     if (feedback && isOpen) {
       setFormData({
-        content: feedback.content || '',
-        category: feedback.category || '',
-        status: feedback.status || 'new',
-        priority: feedback.priority || 'medium',
-        source: feedback.source || 'manual'
-      })
-      
-      setEditHistory(Array.isArray(feedback.editHistory) ? feedback.editHistory : [])
-      loadNotes()
+        content: feedback.content || "",
+        category: feedback.category || "",
+        status: feedback.status || "new",
+        priority: feedback.priority || "medium",
+        source: feedback.source || "manual",
+      });
+
+      setEditHistory(
+        Array.isArray(feedback.editHistory) ? feedback.editHistory : []
+      );
+      loadNotes();
     }
-  }, [feedback, isOpen])
+  }, [feedback, isOpen]);
 
   const loadNotes = async () => {
-    if (!feedback?.id) return
-    
+    if (!feedback?.id) return;
+
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) return
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) return;
 
       const response = await fetch(`/api/feedback/${feedback.id}/notes`, {
         headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
 
       if (response.ok) {
-        const notesData = await response.json()
-        setNotes(notesData)
+        const notesData = await response.json();
+        setNotes(notesData);
       }
     } catch (error) {
-      console.error('Error loading notes:', error)
+      console.error("Error loading notes:", error);
     }
-  }
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    if (isSubmitting) return
+    e.preventDefault();
+    if (isSubmitting) return;
 
-    setIsSubmitting(true)
+    setIsSubmitting(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) throw new Error('User not authenticated')
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) throw new Error("User not authenticated");
 
       const response = await fetch(`/api/feedback/${feedback.id}`, {
-        method: 'PUT',
+        method: "PUT",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
         },
-        body: JSON.stringify(formData)
-      })
+        body: JSON.stringify(formData),
+      });
 
-      if (!response.ok) throw new Error('Failed to update feedback')
+      if (!response.ok) throw new Error("Failed to update feedback");
 
-      onUpdate()
-      onClose()
+      onUpdate();
+      onClose();
     } catch (error) {
-      alert('Error updating feedback: ' + error.message)
+      alert("Error updating feedback: " + error.message);
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   const handleAddNote = async () => {
-    if (!newNote.trim()) return
+    if (!newNote.trim()) return;
 
     try {
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) throw new Error('User not authenticated')
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) throw new Error("User not authenticated");
 
       const response = await fetch(`/api/feedback/${feedback.id}/notes`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
           content: newNote.trim(),
-          isInternal: true
-        })
-      })
+          isInternal: true,
+        }),
+      });
 
-      if (!response.ok) throw new Error('Failed to add note')
+      if (!response.ok) throw new Error("Failed to add note");
 
-      setNewNote('')
-      loadNotes()
+      setNewNote("");
+      loadNotes();
     } catch (error) {
-      alert('Error adding note: ' + error.message)
+      alert("Error adding note: " + error.message);
     }
-  }
+  };
 
   const formatCategoryName = (category) => {
-    return category?.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()) || 'Unknown'
-  }
+    return (
+      category?.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase()) ||
+      "Unknown"
+    );
+  };
 
   const formatDateTime = (dateString) => {
-    return new Date(dateString).toLocaleString()
-  }
+    return new Date(dateString).toLocaleString();
+  };
 
   const getPriorityColor = (priority) => {
     switch (priority) {
-      case 'high': return 'bg-red-100 text-red-800'
-      case 'medium': return 'bg-yellow-100 text-yellow-800'
-      case 'low': return 'bg-green-100 text-green-800'
-      default: return 'bg-gray-100 text-gray-800'
+      case "high":
+        return "bg-red-100 text-red-800";
+      case "medium":
+        return "bg-yellow-100 text-yellow-800";
+      case "low":
+        return "bg-green-100 text-green-800";
+      default:
+        return "bg-gray-100 text-gray-800";
     }
-  }
+  };
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'new': return 'bg-blue-100 text-blue-800'
-      case 'in_review': return 'bg-yellow-100 text-yellow-800'
-      case 'resolved': return 'bg-green-100 text-green-800'
-      case 'archived': return 'bg-gray-100 text-gray-800'
-      default: return 'bg-gray-100 text-gray-800'
+      case "new":
+        return "bg-blue-100 text-blue-800";
+      case "in_review":
+        return "bg-yellow-100 text-yellow-800";
+      case "resolved":
+        return "bg-green-100 text-green-800";
+      case "archived":
+        return "bg-gray-100 text-gray-800";
+      default:
+        return "bg-gray-100 text-gray-800";
     }
-  }
+  };
 
-  if (!isOpen) return null
+  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -175,8 +200,18 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
               onClick={onClose}
               className="text-gray-400 hover:text-gray-600"
             >
-              <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg
+                className="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               </svg>
             </button>
           </div>
@@ -186,17 +221,17 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
         <div className="border-b border-gray-200">
           <nav className="flex space-x-8 px-6">
             {[
-              { id: 'details', label: 'Details' },
-              { id: 'notes', label: `Notes (${notes.length})` },
-              { id: 'history', label: 'Edit History' }
+              { id: "details", label: "Details" },
+              { id: "notes", label: `Notes (${notes.length})` },
+              { id: "history", label: "Edit History" },
             ].map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={`py-4 px-1 border-b-2 font-medium text-sm ${
                   activeTab === tab.id
-                    ? 'border-blue-500 text-blue-600'
-                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    ? "border-blue-500 text-blue-600"
+                    : "border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300"
                 }`}
               >
                 {tab.label}
@@ -207,7 +242,7 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
 
         {/* Content */}
         <div className="p-6 overflow-y-auto max-h-[60vh]">
-          {activeTab === 'details' && (
+          {activeTab === "details" && (
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Content */}
               <div>
@@ -216,7 +251,9 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
                 </label>
                 <textarea
                   value={formData.content}
-                  onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, content: e.target.value })
+                  }
                   rows={4}
                   className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   required
@@ -231,11 +268,15 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
                   </label>
                   <select
                     value={formData.category}
-                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, category: e.target.value })
+                    }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   >
-                    {categories.map(cat => (
-                      <option key={cat.value} value={cat.value}>{cat.label}</option>
+                    {categories.map((cat) => (
+                      <option key={cat.value} value={cat.value}>
+                        {cat.label}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -246,11 +287,15 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
                   </label>
                   <select
                     value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, status: e.target.value })
+                    }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   >
-                    {statusOptions.map(option => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
+                    {statusOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -261,11 +306,15 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
                   </label>
                   <select
                     value={formData.priority}
-                    onChange={(e) => setFormData({ ...formData, priority: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, priority: e.target.value })
+                    }
                     className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                   >
-                    {priorityOptions.map(option => (
-                      <option key={option.value} value={option.value}>{option.label}</option>
+                    {priorityOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -279,14 +328,16 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
                 <input
                   type="text"
                   value={formData.source}
-                  onChange={(e) => setFormData({ ...formData, source: e.target.value })}
+                  onChange={(e) =>
+                    setFormData({ ...formData, source: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
                 />
               </div>
             </form>
           )}
 
-          {activeTab === 'notes' && (
+          {activeTab === "notes" && (
             <div className="space-y-4">
               {/* Add Note */}
               <div>
@@ -320,7 +371,9 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
                     <div key={note.id} className="bg-gray-50 rounded-lg p-4">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-sm font-medium text-gray-900">
-                          {note.user?.name || note.user?.email || 'Unknown User'}
+                          {note.user?.name ||
+                            note.user?.email ||
+                            "Unknown User"}
                         </span>
                         <span className="text-xs text-gray-500">
                           {formatDateTime(note.createdAt)}
@@ -334,41 +387,52 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
             </div>
           )}
 
-          {activeTab === 'history' && (
+          {activeTab === "history" && (
             <div className="space-y-3">
               {editHistory.length === 0 ? (
-                <p className="text-gray-500 text-center py-4">No edit history</p>
+                <p className="text-gray-500 text-center py-4">
+                  No edit history
+                </p>
               ) : (
-                editHistory.slice().reverse().map((entry, index) => (
-                  <div key={index} className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm font-medium text-gray-900">
-                        Edit by User
-                      </span>
-                      <span className="text-xs text-gray-500">
-                        {formatDateTime(entry.timestamp)}
-                      </span>
+                editHistory
+                  .slice()
+                  .reverse()
+                  .map((entry, index) => (
+                    <div key={index} className="bg-gray-50 rounded-lg p-4">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-sm font-medium text-gray-900">
+                          Edit by User
+                        </span>
+                        <span className="text-xs text-gray-500">
+                          {formatDateTime(entry.timestamp)}
+                        </span>
+                      </div>
+                      <div className="space-y-1">
+                        {Object.entries(entry.changes || {}).map(
+                          ([field, newValue]) => (
+                            <div key={field} className="text-xs">
+                              <span className="font-medium text-gray-600">
+                                {field}:
+                              </span>
+                              <span className="text-red-600 line-through ml-1">
+                                {entry.previousValues?.[field] || "N/A"}
+                              </span>
+                              <span className="text-green-600 ml-1">
+                                → {newValue}
+                              </span>
+                            </div>
+                          )
+                        )}
+                      </div>
                     </div>
-                    <div className="space-y-1">
-                      {Object.entries(entry.changes || {}).map(([field, newValue]) => (
-                        <div key={field} className="text-xs">
-                          <span className="font-medium text-gray-600">{field}:</span>
-                          <span className="text-red-600 line-through ml-1">
-                            {entry.previousValues?.[field] || 'N/A'}
-                          </span>
-                          <span className="text-green-600 ml-1">→ {newValue}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))
+                  ))
               )}
             </div>
           )}
         </div>
 
         {/* Footer */}
-        {activeTab === 'details' && (
+        {activeTab === "details" && (
           <div className="px-6 py-4 border-t border-gray-200 flex justify-end space-x-3">
             <button
               type="button"
@@ -382,11 +446,11 @@ export default function EditFeedbackModal({ feedback, isOpen, onClose, onUpdate 
               disabled={isSubmitting}
               className="px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
             >
-              {isSubmitting ? 'Saving...' : 'Save Changes'}
+              {isSubmitting ? "Saving..." : "Save Changes"}
             </button>
           </div>
         )}
       </div>
     </div>
-  )
+  );
 }

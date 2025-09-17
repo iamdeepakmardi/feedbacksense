@@ -1,201 +1,213 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import { useProject } from '@/contexts/ProjectContext'
-import { supabase } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
-import { Separator } from '@/components/ui/separator'
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogFooter, 
-  DialogHeader, 
-  DialogTitle 
-} from '@/components/ui/dialog'
-import { 
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useProject } from "@/contexts/ProjectContext";
+import { supabase } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   CogIcon,
   StarIcon as StarOutlineIcon,
   TrashIcon,
   ExclamationTriangleIcon,
-  CheckCircleIcon
-} from '@heroicons/react/24/outline'
-import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid'
+  CheckCircleIcon,
+} from "@heroicons/react/24/outline";
+import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
 
 const BUSINESS_TYPES = [
-  { value: 'e-commerce', label: 'E-commerce', icon: '🛒' },
-  { value: 'saas', label: 'SaaS', icon: '💻' },
-  { value: 'healthcare', label: 'Healthcare', icon: '🏥' },
-  { value: 'education', label: 'Education', icon: '🎓' },
-  { value: 'finance', label: 'Finance', icon: '💰' },
-  { value: 'real_estate', label: 'Real Estate', icon: '🏠' },
-  { value: 'food_beverage', label: 'Food & Beverage', icon: '🍽️' },
-  { value: 'retail', label: 'Retail', icon: '🏪' },
-  { value: 'consulting', label: 'Consulting', icon: '💼' },
-  { value: 'manufacturing', label: 'Manufacturing', icon: '🏭' },
-  { value: 'other', label: 'Other', icon: '🏢' }
-]
+  { value: "e-commerce", label: "E-commerce", icon: "🛒" },
+  { value: "saas", label: "SaaS", icon: "💻" },
+  { value: "healthcare", label: "Healthcare", icon: "🏥" },
+  { value: "education", label: "Education", icon: "🎓" },
+  { value: "finance", label: "Finance", icon: "💰" },
+  { value: "real_estate", label: "Real Estate", icon: "🏠" },
+  { value: "food_beverage", label: "Food & Beverage", icon: "🍽️" },
+  { value: "retail", label: "Retail", icon: "🏪" },
+  { value: "consulting", label: "Consulting", icon: "💼" },
+  { value: "manufacturing", label: "Manufacturing", icon: "🏭" },
+  { value: "other", label: "Other", icon: "🏢" },
+];
 
 export default function ProjectSettingsPage({ params }) {
-  const { project, loading: projectLoading, refetchProject } = useProject()
+  const { project, loading: projectLoading, refetchProject } = useProject();
   const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    businessType: 'other'
-  })
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
-  const [success, setSuccess] = useState(null)
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [deleteLoading, setDeleteLoading] = useState(false)
-  
-  const router = useRouter()
+    name: "",
+    description: "",
+    businessType: "other",
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+
+  const router = useRouter();
 
   useEffect(() => {
     if (project) {
       setFormData({
-        name: project.name || '',
-        description: project.description || '',
-        businessType: project.businessType || 'other'
-      })
+        name: project.name || "",
+        description: project.description || "",
+        businessType: project.businessType || "other",
+      });
     }
-  }, [project])
+  }, [project]);
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
-    }))
+      [field]: value,
+    }));
     // Clear messages when user starts typing
-    setError(null)
-    setSuccess(null)
-  }
+    setError(null);
+    setSuccess(null);
+  };
 
   const handleSave = async () => {
     if (!formData.name.trim()) {
-      setError('Project name is required')
-      return
+      setError("Project name is required");
+      return;
     }
 
     try {
-      setLoading(true)
-      setError(null)
-      setSuccess(null)
+      setLoading(true);
+      setError(null);
+      setSuccess(null);
 
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) throw new Error('No session found')
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) throw new Error("No session found");
 
       const response = await fetch(`/api/projects/${params.projectId}`, {
-        method: 'PUT',
+        method: "PUT",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
           name: formData.name.trim(),
           description: formData.description.trim() || null,
-          businessType: formData.businessType
-        })
-      })
+          businessType: formData.businessType,
+        }),
+      });
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to update project')
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to update project");
       }
 
-      setSuccess('Project settings saved successfully!')
-      refetchProject() // Refresh project data
+      setSuccess("Project settings saved successfully!");
+      refetchProject(); // Refresh project data
     } catch (err) {
-      console.error('Error updating project:', err)
-      setError(err.message)
+      console.error("Error updating project:", err);
+      setError(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleSetDefault = async () => {
     try {
-      setLoading(true)
-      setError(null)
-      setSuccess(null)
+      setLoading(true);
+      setError(null);
+      setSuccess(null);
 
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) throw new Error('No session found')
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) throw new Error("No session found");
 
       const response = await fetch(`/api/projects/${params.projectId}`, {
-        method: 'PUT',
+        method: "PUT",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          isDefault: true
-        })
-      })
+          isDefault: true,
+        }),
+      });
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to set default project')
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to set default project");
       }
 
-      setSuccess('Project set as default successfully!')
-      refetchProject() // Refresh project data
+      setSuccess("Project set as default successfully!");
+      refetchProject(); // Refresh project data
     } catch (err) {
-      console.error('Error setting default:', err)
-      setError(err.message)
+      console.error("Error setting default:", err);
+      setError(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleDelete = async () => {
     try {
-      setDeleteLoading(true)
+      setDeleteLoading(true);
 
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) throw new Error('No session found')
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) throw new Error("No session found");
 
       const response = await fetch(`/api/projects/${params.projectId}`, {
-        method: 'DELETE',
+        method: "DELETE",
         headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to delete project')
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to delete project");
       }
 
       // Redirect to projects page after successful deletion
-      router.push('/projects')
+      router.push("/projects");
     } catch (err) {
-      console.error('Error deleting project:', err)
-      setError(err.message)
+      console.error("Error deleting project:", err);
+      setError(err.message);
     } finally {
-      setDeleteLoading(false)
-      setShowDeleteDialog(false)
+      setDeleteLoading(false);
+      setShowDeleteDialog(false);
     }
-  }
+  };
 
   const getBusinessTypeIcon = (businessType) => {
-    const type = BUSINESS_TYPES.find(t => t.value === businessType)
-    return type ? type.icon : '🏢'
-  }
+    const type = BUSINESS_TYPES.find((t) => t.value === businessType);
+    return type ? type.icon : "🏢";
+  };
 
   if (projectLoading) {
     return (
@@ -204,12 +216,14 @@ export default function ProjectSettingsPage({ params }) {
           <CardContent className="flex justify-center items-center h-64">
             <div className="flex flex-col items-center gap-4">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600"></div>
-              <p className="text-gray-600 font-medium">Loading project settings...</p>
+              <p className="text-gray-600 font-medium">
+                Loading project settings...
+              </p>
             </div>
           </CardContent>
         </Card>
       </div>
-    )
+    );
   }
 
   if (!project) {
@@ -222,7 +236,7 @@ export default function ProjectSettingsPage({ params }) {
           </AlertDescription>
         </Alert>
       </div>
-    )
+    );
   }
 
   return (
@@ -257,7 +271,9 @@ export default function ProjectSettingsPage({ params }) {
       {success && (
         <Alert className="border-green-200 bg-green-50 mb-6">
           <CheckCircleIcon className="h-4 w-4 text-green-600" />
-          <AlertDescription className="text-green-800">{success}</AlertDescription>
+          <AlertDescription className="text-green-800">
+            {success}
+          </AlertDescription>
         </Alert>
       )}
 
@@ -266,7 +282,9 @@ export default function ProjectSettingsPage({ params }) {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <span className="text-2xl">{getBusinessTypeIcon(project.businessType)}</span>
+              <span className="text-2xl">
+                {getBusinessTypeIcon(project.businessType)}
+              </span>
               Basic Information
             </CardTitle>
             <CardDescription>
@@ -279,27 +297,31 @@ export default function ProjectSettingsPage({ params }) {
               <Input
                 id="name"
                 value={formData.name}
-                onChange={(e) => handleInputChange('name', e.target.value)}
+                onChange={(e) => handleInputChange("name", e.target.value)}
                 placeholder="Enter project name"
               />
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
               <Textarea
                 id="description"
                 value={formData.description}
-                onChange={(e) => handleInputChange('description', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange("description", e.target.value)
+                }
                 placeholder="Enter project description"
                 rows={3}
               />
             </div>
-            
+
             <div className="space-y-2">
               <Label>Business Type</Label>
               <Select
                 value={formData.businessType}
-                onValueChange={(value) => handleInputChange('businessType', value)}
+                onValueChange={(value) =>
+                  handleInputChange("businessType", value)
+                }
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -319,7 +341,7 @@ export default function ProjectSettingsPage({ params }) {
 
             <div className="flex justify-end pt-4">
               <Button onClick={handleSave} disabled={loading}>
-                {loading ? 'Saving...' : 'Save Changes'}
+                {loading ? "Saving..." : "Save Changes"}
               </Button>
             </div>
           </CardContent>
@@ -373,11 +395,15 @@ export default function ProjectSettingsPage({ params }) {
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="font-medium">Created:</span>
-                <p className="text-gray-600">{new Date(project.createdAt).toLocaleString()}</p>
+                <p className="text-gray-600">
+                  {new Date(project.createdAt).toLocaleString()}
+                </p>
               </div>
               <div>
                 <span className="font-medium">Last Updated:</span>
-                <p className="text-gray-600">{new Date(project.updatedAt).toLocaleString()}</p>
+                <p className="text-gray-600">
+                  {new Date(project.updatedAt).toLocaleString()}
+                </p>
               </div>
             </div>
           </CardContent>
@@ -424,10 +450,12 @@ export default function ProjectSettingsPage({ params }) {
               Delete Project
             </DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete "{project.name}"? This action cannot be undone and will permanently remove all associated feedback, categories, and analytics data.
+              Are you sure you want to delete "{project.name}"? This action
+              cannot be undone and will permanently remove all associated
+              feedback, categories, and analytics data.
             </DialogDescription>
           </DialogHeader>
-          
+
           <DialogFooter>
             <Button
               variant="outline"
@@ -441,11 +469,11 @@ export default function ProjectSettingsPage({ params }) {
               onClick={handleDelete}
               disabled={deleteLoading}
             >
-              {deleteLoading ? 'Deleting...' : 'Delete Project'}
+              {deleteLoading ? "Deleting..." : "Delete Project"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

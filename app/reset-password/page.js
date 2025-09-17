@@ -1,60 +1,59 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { supabase } from '@/lib/supabase/client'
-import Link from 'next/link'
-import { EnvelopeIcon } from '@heroicons/react/24/outline'
+import { useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+import Link from "next/link";
+import { EnvelopeIcon } from "@heroicons/react/24/outline";
 
 export default function ResetPasswordPage() {
-  const [email, setEmail] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [message, setMessage] = useState('')
-  const [isSuccess, setIsSuccess] = useState(false)
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState("");
+  const [isSuccess, setIsSuccess] = useState(false);
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    
+    e.preventDefault();
+
     if (!email) {
-      setMessage('Please enter your email address')
-      return
+      setMessage("Please enter your email address");
+      return;
     }
 
     try {
-      setLoading(true)
-      setMessage('')
+      setLoading(true);
+      setMessage("");
 
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password/confirm`,
-      })
+      });
 
-      if (error) throw error
+      if (error) throw error;
 
-      setIsSuccess(true)
-      setMessage('Check your email for the password reset link!')
-      
+      setIsSuccess(true);
+      setMessage("Check your email for the password reset link!");
+
       // Log activity (if user exists)
       try {
-        await fetch('/api/auth/activity-log', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            action: 'password_reset_requested', 
-            details: { email }
-          })
-        })
+        await fetch("/api/auth/activity-log", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "password_reset_requested",
+            details: { email },
+          }),
+        });
       } catch (logError) {
         // Ignore logging errors for reset requests
-        console.warn('Could not log activity:', logError)
+        console.warn("Could not log activity:", logError);
       }
-
     } catch (error) {
-      console.error('Error sending reset email:', error)
-      setMessage('Error sending reset email: ' + error.message)
-      setIsSuccess(false)
+      console.error("Error sending reset email:", error);
+      setMessage("Error sending reset email: " + error.message);
+      setIsSuccess(false);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
@@ -67,7 +66,8 @@ export default function ResetPasswordPage() {
             Reset your password
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            Enter your email address and we'll send you a link to reset your password.
+            Enter your email address and we'll send you a link to reset your
+            password.
           </p>
         </div>
 
@@ -96,11 +96,13 @@ export default function ResetPasswordPage() {
             </div>
 
             {message && (
-              <div className={`rounded-md p-4 ${
-                message.includes('Error') || message.includes('error')
-                  ? 'bg-red-50 text-red-700 border border-red-200'
-                  : 'bg-green-50 text-green-700 border border-green-200'
-              }`}>
+              <div
+                className={`rounded-md p-4 ${
+                  message.includes("Error") || message.includes("error")
+                    ? "bg-red-50 text-red-700 border border-red-200"
+                    : "bg-green-50 text-green-700 border border-green-200"
+                }`}
+              >
                 <p className="text-sm">{message}</p>
               </div>
             )}
@@ -117,7 +119,7 @@ export default function ResetPasswordPage() {
                     Sending reset link...
                   </div>
                 ) : (
-                  'Send reset link'
+                  "Send reset link"
                 )}
               </button>
             </div>
@@ -136,8 +138,16 @@ export default function ResetPasswordPage() {
             <div className="rounded-md bg-green-50 p-4">
               <div className="flex">
                 <div className="flex-shrink-0">
-                  <svg className="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                  <svg
+                    className="h-5 w-5 text-green-400"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                      clipRule="evenodd"
+                    />
                   </svg>
                 </div>
                 <div className="ml-3">
@@ -152,7 +162,9 @@ export default function ResetPasswordPage() {
             </div>
 
             <div className="bg-gray-50 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-gray-900 mb-2">What's next?</h3>
+              <h3 className="text-sm font-medium text-gray-900 mb-2">
+                What's next?
+              </h3>
               <ul className="text-sm text-gray-600 space-y-1">
                 <li>• Check your email inbox for the reset link</li>
                 <li>• The link will expire in 1 hour for security</li>
@@ -164,9 +176,9 @@ export default function ResetPasswordPage() {
             <div className="flex justify-center space-x-4">
               <button
                 onClick={() => {
-                  setIsSuccess(false)
-                  setEmail('')
-                  setMessage('')
+                  setIsSuccess(false);
+                  setEmail("");
+                  setMessage("");
                 }}
                 className="text-sm font-medium text-blue-600 hover:text-blue-500"
               >
@@ -194,11 +206,12 @@ export default function ResetPasswordPage() {
           </div>
           <div className="mt-4">
             <p className="text-xs text-gray-500">
-              If you're having trouble with password reset, contact our support team.
+              If you're having trouble with password reset, contact our support
+              team.
             </p>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

@@ -7,11 +7,14 @@ This document describes the foundational Gemini AI integration implemented for F
 ## Components Implemented
 
 ### 1. Dependencies
+
 - **@google/generative-ai**: Official Google Generative AI library for Node.js
 - Added to `package.json` and installed successfully
 
 ### 2. Environment Configuration
+
 Added to `.env.local`:
+
 ```env
 # Gemini AI Configuration
 GOOGLE_GEMINI_API_KEY=your_gemini_api_key_here
@@ -21,11 +24,13 @@ GEMINI_MODEL=gemini-1.5-flash
 ### 3. Core AI Service (`lib/geminiAI.js`)
 
 #### Main Functions:
+
 - **`categorizeFeedback(feedbackText)`**: Main categorization function
 - **`batchCategorizeFeedback(feedbackTexts)`**: Batch processing for efficiency
 - **`getUsageStats()`**: Monitor API usage and rate limits
 
 #### Features:
+
 - **Rate Limiting**: 60 requests per minute with automatic tracking
 - **Fallback System**: Keyword-based categorization when AI is unavailable
 - **Error Handling**: Comprehensive error handling with graceful degradation
@@ -33,6 +38,7 @@ GEMINI_MODEL=gemini-1.5-flash
 - **Cost Optimization**: Built-in rate limiting and batch processing support
 
 #### Categories Supported:
+
 - `feature_request`: Requests for new features or improvements
 - `bug_report`: Reports of technical issues, errors, or malfunctions
 - `shipping_complaint`: Issues related to delivery, packaging, or shipping
@@ -43,6 +49,7 @@ GEMINI_MODEL=gemini-1.5-flash
 - `compliment`: Positive feedback, praise, or compliments
 
 #### Return Format:
+
 ```javascript
 {
   category: string,        // One of the supported categories
@@ -58,18 +65,19 @@ Extended the `Feedback` model with AI-related fields:
 ```prisma
 model Feedback {
   // ... existing fields ...
-  
+
   // AI Classification fields
   aiCategoryConfidence   Decimal? @map("ai_category_confidence") @db.Decimal(3, 2)
   aiClassificationMeta   Json?    @map("ai_classification_meta")
   manualOverride         Boolean  @default(false) @map("manual_override")
   classificationHistory  Json     @default("[]") @map("classification_history")
-  
+
   // ... rest of model ...
 }
 ```
 
 #### Field Descriptions:
+
 - **`aiCategoryConfidence`**: AI confidence score (0.00-1.00)
 - **`aiClassificationMeta`**: Metadata about the AI classification process
 - **`manualOverride`**: Flag indicating if category was manually overridden
@@ -78,10 +86,12 @@ model Feedback {
 ### 5. Enhanced Sentiment Analysis (`lib/sentimentAnalysis.js`)
 
 #### New Functions:
+
 - **`analyzeAndCategorizeFeedback(text)`**: Combined sentiment + AI analysis
 - **`reanalyzeFeedback(text, existingHistory)`**: Re-analyze with history tracking
 
 #### Enhanced Return Format:
+
 ```javascript
 {
   // Sentiment analysis results
@@ -89,12 +99,12 @@ model Feedback {
   sentimentLabel: string,
   sentimentConfidence: number,
   topics: string[],
-  
+
   // AI categorization results
   aiCategory: string,
   aiCategoryConfidence: number,
   aiReasoning: string,
-  
+
   // Metadata for database storage
   classificationMeta: object,
   historyEntry: object,
@@ -106,6 +116,7 @@ model Feedback {
 ## Setup Instructions
 
 ### 1. Environment Setup
+
 1. Obtain a Google Gemini API key from Google AI Studio
 2. Update `.env.local` with your API key:
    ```env
@@ -113,14 +124,18 @@ model Feedback {
    ```
 
 ### 2. Database Migration
+
 The database schema has been updated automatically. If you need to regenerate:
+
 ```bash
 npx prisma generate
 npx prisma db push
 ```
 
 ### 3. Testing
+
 Use the provided test script to verify the integration:
+
 ```bash
 node scripts/test-gemini-ai.js
 ```
@@ -128,8 +143,9 @@ node scripts/test-gemini-ai.js
 ## Usage Examples
 
 ### Basic Categorization
+
 ```javascript
-import { categorizeFeedback } from './lib/geminiAI.js';
+import { categorizeFeedback } from "./lib/geminiAI.js";
 
 const result = await categorizeFeedback("The app keeps crashing!");
 console.log(result);
@@ -137,8 +153,9 @@ console.log(result);
 ```
 
 ### Enhanced Analysis
+
 ```javascript
-import { analyzeAndCategorizeFeedback } from './lib/sentimentAnalysis.js';
+import { analyzeAndCategorizeFeedback } from "./lib/sentimentAnalysis.js";
 
 const result = await analyzeAndCategorizeFeedback("Love the new features!");
 console.log(result);
@@ -146,8 +163,9 @@ console.log(result);
 ```
 
 ### Batch Processing
+
 ```javascript
-import { batchCategorizeFeedback } from './lib/geminiAI.js';
+import { batchCategorizeFeedback } from "./lib/geminiAI.js";
 
 const feedbacks = ["Great product!", "Needs improvement", "Bug in checkout"];
 const results = await batchCategorizeFeedback(feedbacks);
@@ -174,16 +192,19 @@ All fallbacks maintain the same response format for consistency.
 ## Production Considerations
 
 ### Security
+
 - API keys stored in environment variables
 - Input validation on all text inputs
 - Error messages don't expose sensitive information
 
 ### Performance
+
 - Rate limiting prevents API quota exhaustion
 - Fallback system ensures service availability
 - Batch processing reduces API costs
 
 ### Monitoring
+
 - Comprehensive error logging
 - Usage statistics tracking
 - Classification history for audit trails

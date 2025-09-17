@@ -1,46 +1,49 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
-import UserProfile from '@/components/UserProfile'
-import ChangePassword from '@/components/ChangePassword'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { ArrowLeft, Settings } from 'lucide-react'
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+import UserProfile from "@/components/UserProfile";
+import ChangePassword from "@/components/ChangePassword";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { ArrowLeft, Settings } from "lucide-react";
 
 export default function SettingsPage() {
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const router = useRouter()
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
-    getUser()
-  }, [])
+    getUser();
+  }, []);
 
   const getUser = async () => {
     try {
-      const { data: { user }, error } = await supabase.auth.getUser()
-      
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+
       if (error) {
-        console.error('Error getting user:', error)
-        router.push('/login')
-        return
+        console.error("Error getting user:", error);
+        router.push("/login");
+        return;
       }
 
       if (!user) {
-        router.push('/login')
-        return
+        router.push("/login");
+        return;
       }
 
-      setUser(user)
+      setUser(user);
     } catch (error) {
-      console.error('Error:', error)
-      router.push('/login')
+      console.error("Error:", error);
+      router.push("/login");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   if (loading) {
     return (
@@ -54,11 +57,11 @@ export default function SettingsPage() {
           </Card>
         </div>
       </div>
-    )
+    );
   }
 
   if (!user) {
-    return null // Will redirect to login
+    return null; // Will redirect to login
   }
 
   return (
@@ -75,12 +78,14 @@ export default function SettingsPage() {
                 <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
                   Account Settings
                 </h1>
-                <p className="text-sm text-muted-foreground">Manage your account and preferences</p>
+                <p className="text-sm text-muted-foreground">
+                  Manage your account and preferences
+                </p>
               </div>
             </div>
             <Button
               variant="ghost"
-              onClick={() => router.push('/dashboard')}
+              onClick={() => router.push("/dashboard")}
               className="gap-2 hover:bg-slate-100"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -97,7 +102,7 @@ export default function SettingsPage() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.push('/dashboard')}
+              onClick={() => router.push("/dashboard")}
               className="h-auto p-0 text-muted-foreground hover:text-foreground"
             >
               Dashboard
@@ -111,15 +116,13 @@ export default function SettingsPage() {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto space-y-8">
-          
           {/* Profile Settings */}
           <UserProfile user={user} />
 
           {/* Password Settings */}
           <ChangePassword />
-
         </div>
       </main>
     </div>
-  )
+  );
 }

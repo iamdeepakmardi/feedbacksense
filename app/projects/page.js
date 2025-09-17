@@ -1,13 +1,19 @@
-'use client'
+"use client";
 
-import { useState, useEffect, Suspense } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { supabase } from '@/lib/supabase/client'
-import CreateProjectModal from '@/components/CreateProjectModal'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Alert, AlertDescription } from '@/components/ui/alert'
+import { useState, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { supabase } from "@/lib/supabase/client";
+import CreateProjectModal from "@/components/CreateProjectModal";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   PlusIcon,
   FolderOpenIcon,
@@ -16,35 +22,35 @@ import {
   DocumentTextIcon,
   ExclamationTriangleIcon,
   ArrowRightIcon,
-  StarIcon as StarOutlineIcon
-} from '@heroicons/react/24/outline'
-import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid'
+  StarIcon as StarOutlineIcon,
+} from "@heroicons/react/24/outline";
+import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
 
 const BUSINESS_TYPES = {
-  'e-commerce': { label: 'E-commerce', icon: '🛒' },
-  'saas': { label: 'SaaS', icon: '💻' },
-  'healthcare': { label: 'Healthcare', icon: '🏥' },
-  'education': { label: 'Education', icon: '🎓' },
-  'finance': { label: 'Finance', icon: '💰' },
-  'real_estate': { label: 'Real Estate', icon: '🏠' },
-  'food_beverage': { label: 'Food & Beverage', icon: '🍽️' },
-  'retail': { label: 'Retail', icon: '🏪' },
-  'consulting': { label: 'Consulting', icon: '💼' },
-  'manufacturing': { label: 'Manufacturing', icon: '🏭' },
-  'other': { label: 'Other', icon: '🏢' }
-}
+  "e-commerce": { label: "E-commerce", icon: "🛒" },
+  saas: { label: "SaaS", icon: "💻" },
+  healthcare: { label: "Healthcare", icon: "🏥" },
+  education: { label: "Education", icon: "🎓" },
+  finance: { label: "Finance", icon: "💰" },
+  real_estate: { label: "Real Estate", icon: "🏠" },
+  food_beverage: { label: "Food & Beverage", icon: "🍽️" },
+  retail: { label: "Retail", icon: "🏪" },
+  consulting: { label: "Consulting", icon: "💼" },
+  manufacturing: { label: "Manufacturing", icon: "🏭" },
+  other: { label: "Other", icon: "🏢" },
+};
 
 function ProjectCard({ project, onClick }) {
   const getBusinessTypeIcon = (businessType) => {
-    return BUSINESS_TYPES[businessType]?.icon || '🏢'
-  }
+    return BUSINESS_TYPES[businessType]?.icon || "🏢";
+  };
 
   const formatBusinessType = (businessType) => {
-    return BUSINESS_TYPES[businessType]?.label || 'Other'
-  }
+    return BUSINESS_TYPES[businessType]?.label || "Other";
+  };
 
   return (
-    <Card 
+    <Card
       className="hover:shadow-lg transition-all duration-300 cursor-pointer border-stone-200 hover:border-teal-300 group"
       onClick={onClick}
     >
@@ -62,14 +68,14 @@ function ProjectCard({ project, onClick }) {
                 )}
               </CardTitle>
               <CardDescription className="mt-1 line-clamp-2">
-                {project.description || 'No description provided'}
+                {project.description || "No description provided"}
               </CardDescription>
             </div>
           </div>
           <ArrowRightIcon className="h-5 w-5 text-gray-400 group-hover:text-teal-600 group-hover:translate-x-1 transition-all duration-300 flex-shrink-0" />
         </div>
       </CardHeader>
-      
+
       <CardContent className="pt-0">
         <div className="space-y-4">
           {/* Badges */}
@@ -98,18 +104,22 @@ function ProjectCard({ project, onClick }) {
 
           {/* Timestamps */}
           <div className="text-xs text-gray-500 space-y-1">
-            <p>📅 Created: {new Date(project.createdAt).toLocaleDateString()}</p>
-            <p>🔄 Updated: {new Date(project.updatedAt).toLocaleDateString()}</p>
+            <p>
+              📅 Created: {new Date(project.createdAt).toLocaleDateString()}
+            </p>
+            <p>
+              🔄 Updated: {new Date(project.updatedAt).toLocaleDateString()}
+            </p>
           </div>
         </div>
       </CardContent>
     </Card>
-  )
+  );
 }
 
 function CreateProjectCard({ onClick }) {
   return (
-    <Card 
+    <Card
       className="border-2 border-dashed border-gray-300 hover:border-teal-400 hover:bg-teal-50/50 transition-all duration-300 cursor-pointer group"
       onClick={onClick}
     >
@@ -117,7 +127,9 @@ function CreateProjectCard({ onClick }) {
         <div className="w-16 h-16 bg-gradient-to-br from-teal-100 to-teal-200 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
           <PlusIcon className="h-8 w-8 text-teal-700" />
         </div>
-        <h3 className="text-lg font-semibold text-gray-900 mb-2">Create New Project</h3>
+        <h3 className="text-lg font-semibold text-gray-900 mb-2">
+          Create New Project
+        </h3>
         <p className="text-gray-600 text-sm mb-4">
           Start organizing your feedback with a new project
         </p>
@@ -126,100 +138,106 @@ function CreateProjectCard({ onClick }) {
           <ArrowRightIcon className="h-4 w-4" />
         </div>
       </CardContent>
-    </Card>  
-  )
+    </Card>
+  );
 }
 
 function ProjectsPageContent() {
-  const [projects, setProjects] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [showCreateModal, setShowCreateModal] = useState(false)
-  const [user, setUser] = useState(null)
-  
-  const router = useRouter()
-  const searchParams = useSearchParams()
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [user, setUser] = useState(null);
+
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
-    checkAuthAndFetchProjects()
-    
+    checkAuthAndFetchProjects();
+
     // Auto-open create modal if ?create=true
-    if (searchParams.get('create') === 'true') {
-      setShowCreateModal(true)
+    if (searchParams.get("create") === "true") {
+      setShowCreateModal(true);
     }
-  }, [searchParams])
+  }, [searchParams]);
 
   const checkAuthAndFetchProjects = async () => {
     try {
-      setLoading(true)
-      setError(null)
+      setLoading(true);
+      setError(null);
 
       // Check authentication
-      const { data: { session } } = await supabase.auth.getSession()
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
-        router.push('/login')
-        return
+        router.push("/login");
+        return;
       }
 
-      setUser(session.user)
+      setUser(session.user);
 
       // Fetch projects
-      const response = await fetch('/api/projects', {
+      const response = await fetch("/api/projects", {
         headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
 
       if (!response.ok) {
-        throw new Error('Failed to fetch projects')
+        throw new Error("Failed to fetch projects");
       }
 
-      const data = await response.json()
-      setProjects(data || [])
+      const data = await response.json();
+      setProjects(data || []);
 
       // If user has no projects, auto-open create modal
       if (!data || data.length === 0) {
-        setShowCreateModal(true)
+        setShowCreateModal(true);
       }
     } catch (err) {
-      console.error('Error:', err)
-      setError(err.message)
+      console.error("Error:", err);
+      setError(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleProjectClick = (project) => {
-    router.push(`/project/${project.id}/dashboard`)
-  }
+    router.push(`/project/${project.id}/dashboard`);
+  };
 
   const handleProjectCreated = (newProject) => {
-    setProjects(prev => [newProject, ...prev])
-    setShowCreateModal(false)
-    
+    setProjects((prev) => [newProject, ...prev]);
+    setShowCreateModal(false);
+
     // Redirect to the new project
-    router.push(`/project/${newProject.id}/dashboard`)
-  }
+    router.push(`/project/${newProject.id}/dashboard`);
+  };
 
   const handleSignOut = async () => {
     try {
-      await supabase.auth.signOut()
-      router.push('/')
+      await supabase.auth.signOut();
+      router.push("/");
     } catch (error) {
-      console.error('Sign out error:', error)
+      console.error("Sign out error:", error);
     }
-  }
+  };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50/30 to-stone-100 flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-4 border-teal-600 mx-auto"></div>
-          <p className="mt-6 text-lg font-medium text-gray-800">Loading your projects...</p>
-          <p className="mt-2 text-sm text-gray-600">Setting up your workspace</p>
+          <p className="mt-6 text-lg font-medium text-gray-800">
+            Loading your projects...
+          </p>
+          <p className="mt-2 text-sm text-gray-600">
+            Setting up your workspace
+          </p>
         </div>
       </div>
-    )
+    );
   }
 
   return (
@@ -238,7 +256,7 @@ function ProjectsPageContent() {
               Select a project to continue working with your feedback data
             </p>
           </div>
-          
+
           <div className="flex items-center gap-4">
             <Button
               variant="outline"
@@ -282,7 +300,8 @@ function ProjectsPageContent() {
               <div className="text-6xl mb-4">📁</div>
               <h3 className="text-xl font-semibold mb-2">No Projects Yet</h3>
               <p className="text-gray-600 text-center mb-6 max-w-md">
-                Create your first project to start organizing your feedback collection and analytics.
+                Create your first project to start organizing your feedback
+                collection and analytics.
               </p>
               <Button
                 onClick={() => setShowCreateModal(true)}
@@ -304,13 +323,15 @@ function ProjectsPageContent() {
                       <FolderOpenIcon className="h-6 w-6 text-blue-700" />
                     </div>
                     <div>
-                      <p className="text-2xl font-bold text-gray-900">{projects.length}</p>
+                      <p className="text-2xl font-bold text-gray-900">
+                        {projects.length}
+                      </p>
                       <p className="text-sm text-gray-600">Total Projects</p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-4">
@@ -319,14 +340,17 @@ function ProjectsPageContent() {
                     </div>
                     <div>
                       <p className="text-2xl font-bold text-gray-900">
-                        {projects.reduce((acc, p) => acc + (p._count?.feedback || 0), 0)}
+                        {projects.reduce(
+                          (acc, p) => acc + (p._count?.feedback || 0),
+                          0
+                        )}
                       </p>
                       <p className="text-sm text-gray-600">Total Feedback</p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card>
                 <CardContent className="p-6">
                   <div className="flex items-center gap-4">
@@ -335,7 +359,7 @@ function ProjectsPageContent() {
                     </div>
                     <div>
                       <p className="text-2xl font-bold text-gray-900">
-                        {projects.filter(p => p.isDefault).length}
+                        {projects.filter((p) => p.isDefault).length}
                       </p>
                       <p className="text-sm text-gray-600">Default Project</p>
                     </div>
@@ -353,7 +377,7 @@ function ProjectsPageContent() {
                   onClick={() => handleProjectClick(project)}
                 />
               ))}
-              
+
               {/* Create New Project Card */}
               <CreateProjectCard onClick={() => setShowCreateModal(true)} />
             </div>
@@ -368,7 +392,7 @@ function ProjectsPageContent() {
         onProjectCreated={handleProjectCreated}
       />
     </div>
-  )
+  );
 }
 
 // Loading fallback component
@@ -377,11 +401,13 @@ function ProjectsLoading() {
     <div className="min-h-screen bg-gradient-to-br from-stone-50 via-amber-50/30 to-stone-100 flex items-center justify-center">
       <div className="text-center">
         <div className="animate-spin rounded-full h-32 w-32 border-b-4 border-teal-600 mx-auto"></div>
-        <p className="mt-6 text-lg font-medium text-gray-800">Loading your projects...</p>
+        <p className="mt-6 text-lg font-medium text-gray-800">
+          Loading your projects...
+        </p>
         <p className="mt-2 text-sm text-gray-600">Setting up your workspace</p>
       </div>
     </div>
-  )
+  );
 }
 
 // Main page component with Suspense boundary
@@ -390,5 +416,5 @@ export default function ProjectsPage() {
     <Suspense fallback={<ProjectsLoading />}>
       <ProjectsPageContent />
     </Suspense>
-  )
+  );
 }

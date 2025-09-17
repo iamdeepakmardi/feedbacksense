@@ -1,71 +1,76 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { useProject } from '@/contexts/ProjectContext'
-import { supabase } from '@/lib/supabase/client'
-import FeedbackList from '@/components/FeedbackList'
-import FeedbackForm from '@/components/FeedbackForm'
-import { Card, CardContent } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { 
+import { useState, useEffect } from "react";
+import { useProject } from "@/contexts/ProjectContext";
+import { supabase } from "@/lib/supabase/client";
+import FeedbackList from "@/components/FeedbackList";
+import FeedbackForm from "@/components/FeedbackForm";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
   ExclamationTriangleIcon,
   DocumentTextIcon,
   PlusIcon,
-  DocumentArrowUpIcon
-} from '@heroicons/react/24/outline'
+  DocumentArrowUpIcon,
+} from "@heroicons/react/24/outline";
 
 export default function ProjectFeedbackPage({ params }) {
-  const { project, loading: projectLoading } = useProject()
-  const [feedback, setFeedback] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [activeTab, setActiveTab] = useState('list')
+  const { project, loading: projectLoading } = useProject();
+  const [feedback, setFeedback] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [activeTab, setActiveTab] = useState("list");
 
   useEffect(() => {
     if (project) {
-      fetchFeedback()
+      fetchFeedback();
     }
-  }, [project])
+  }, [project]);
 
   const fetchFeedback = async () => {
     try {
-      setLoading(true)
-      setError(null)
+      setLoading(true);
+      setError(null);
 
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) throw new Error('No session')
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      if (!session) throw new Error("No session");
 
       // Use project-scoped API endpoint
-      const response = await fetch(`/project/${params.projectId}/api/feedback`, {
-        headers: {
-          'Authorization': `Bearer ${session.access_token}`
+      const response = await fetch(
+        `/project/${params.projectId}/api/feedback`,
+        {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
         }
-      })
+      );
 
       if (!response.ok) {
-        throw new Error('Failed to fetch feedback')
+        throw new Error("Failed to fetch feedback");
       }
 
-      const data = await response.json()
-      setFeedback(data || [])
+      const data = await response.json();
+      setFeedback(data || []);
     } catch (err) {
-      console.error('Error fetching feedback:', err)
-      setError(err.message)
+      console.error("Error fetching feedback:", err);
+      setError(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleFeedbackAdded = (newFeedback) => {
-    setFeedback([newFeedback, ...feedback])
-    setActiveTab('list') // Switch to list view after adding
-  }
+    setFeedback([newFeedback, ...feedback]);
+    setActiveTab("list"); // Switch to list view after adding
+  };
 
   const handleFeedbackUpdate = () => {
-    fetchFeedback() // Refresh the list
-  }
+    fetchFeedback(); // Refresh the list
+  };
 
   if (projectLoading || loading) {
     return (
@@ -79,7 +84,7 @@ export default function ProjectFeedbackPage({ params }) {
           </CardContent>
         </Card>
       </div>
-    )
+    );
   }
 
   if (error) {
@@ -100,7 +105,7 @@ export default function ProjectFeedbackPage({ params }) {
           </AlertDescription>
         </Alert>
       </div>
-    )
+    );
   }
 
   return (
@@ -122,18 +127,18 @@ export default function ProjectFeedbackPage({ params }) {
                 </p>
               </div>
             </div>
-            
+
             <div className="flex items-center gap-3">
               <Button
                 variant="outline"
-                onClick={() => setActiveTab('add')}
+                onClick={() => setActiveTab("add")}
                 className="gap-2"
               >
                 <PlusIcon className="h-4 w-4" />
                 Add Feedback
               </Button>
               <Button
-                onClick={() => setActiveTab('import')}
+                onClick={() => setActiveTab("import")}
                 className="gap-2 bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800"
               >
                 <DocumentArrowUpIcon className="h-4 w-4" />
@@ -145,7 +150,11 @@ export default function ProjectFeedbackPage({ params }) {
       </div>
 
       {/* Content Tabs */}
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+      <Tabs
+        value={activeTab}
+        onValueChange={setActiveTab}
+        className="space-y-6"
+      >
         <TabsList className="grid w-full grid-cols-3 max-w-md">
           <TabsTrigger value="list">
             <DocumentTextIcon className="h-4 w-4 mr-2" />
@@ -171,15 +180,12 @@ export default function ProjectFeedbackPage({ params }) {
                   Start collecting feedback for this project to see it here.
                 </p>
                 <div className="flex gap-3">
-                  <Button
-                    variant="outline"
-                    onClick={() => setActiveTab('add')}
-                  >
+                  <Button variant="outline" onClick={() => setActiveTab("add")}>
                     <PlusIcon className="h-4 w-4 mr-2" />
                     Add Feedback
                   </Button>
                   <Button
-                    onClick={() => setActiveTab('import')}
+                    onClick={() => setActiveTab("import")}
                     className="bg-gradient-to-r from-teal-600 to-teal-700 hover:from-teal-700 hover:to-teal-800"
                   >
                     <DocumentArrowUpIcon className="h-4 w-4 mr-2" />
@@ -220,7 +226,8 @@ export default function ProjectFeedbackPage({ params }) {
                   Bulk import feedback data from CSV files
                 </p>
                 <p className="text-sm text-gray-500">
-                  CSV import functionality will be implemented to work with project-scoped data.
+                  CSV import functionality will be implemented to work with
+                  project-scoped data.
                 </p>
               </div>
             </CardContent>
@@ -228,5 +235,5 @@ export default function ProjectFeedbackPage({ params }) {
         </TabsContent>
       </Tabs>
     </div>
-  )
+  );
 }

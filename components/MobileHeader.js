@@ -1,22 +1,17 @@
-'use client'
+"use client";
 
-import { useSidebar } from '@/contexts/SidebarContext'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import BrandLogo from '@/components/icons/BrandLogo'
-import {
-  Bars3Icon
-} from '@heroicons/react/24/outline'
+import { useSidebar } from "@/contexts/SidebarContext";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import BrandLogo from "@/components/icons/BrandLogo";
+import { Bars3Icon } from "@heroicons/react/24/outline";
 
 export default function MobileHeader({ user }) {
-  const { 
-    isMobileOrTablet, 
-    openMobileDrawer 
-  } = useSidebar()
+  const { isMobileOrTablet, openMobileDrawer } = useSidebar();
 
   // Only show on mobile/tablet
   if (!isMobileOrTablet) {
-    return null
+    return null;
   }
 
   return (
@@ -37,7 +32,9 @@ export default function MobileHeader({ user }) {
         <div className="flex items-center gap-3">
           <BrandLogo className="w-8 h-8 text-stone-100" />
           <div className="flex flex-col">
-            <h1 className="text-lg font-bold tracking-tight text-stone-50">FeedbackSense</h1>
+            <h1 className="text-lg font-bold tracking-tight text-stone-50">
+              FeedbackSense
+            </h1>
             <Badge className="w-fit text-xs bg-amber-500/20 text-amber-200 border-amber-400/30">
               v2.0 AI-Powered
             </Badge>
@@ -46,9 +43,9 @@ export default function MobileHeader({ user }) {
 
         {/* User Avatar (Optional) */}
         <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-amber-500 flex items-center justify-center text-white text-sm font-semibold shadow-lg">
-          {user?.email ? user.email.charAt(0).toUpperCase() : 'U'}
+          {user?.email ? user.email.charAt(0).toUpperCase() : "U"}
         </div>
       </div>
     </header>
-  )
+  );
 }

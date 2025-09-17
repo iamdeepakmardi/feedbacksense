@@ -5,6 +5,7 @@ A developer's quick reference for implementing and using the Projects feature in
 ## Database Schema Quick Reference
 
 ### Project Model
+
 ```prisma
 model Project {
   id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -19,6 +20,7 @@ model Project {
 ```
 
 ### Updated Models with Project Relations
+
 - [`Feedback`](prisma/schema.prisma:29) - Added optional `projectId`
 - [`Category`](prisma/schema.prisma:69) - Added optional `projectId`
 - [`ExportHistory`](prisma/schema.prisma:117) - Added optional `projectId`
@@ -27,18 +29,20 @@ model Project {
 ## Common Queries
 
 ### Create Project
+
 ```javascript
 const project = await prisma.project.create({
   data: {
     userId: user.id,
     name: "My New Project",
     description: "Project description",
-    settings: { autoCategorizationEnabled: true }
-  }
+    settings: { autoCategorizationEnabled: true },
+  },
 });
 ```
 
 ### Get User's Projects
+
 ```javascript
 const projects = await prisma.project.findMany({
   where: { userId: user.id },
@@ -46,28 +50,27 @@ const projects = await prisma.project.findMany({
     _count: {
       select: {
         feedback: true,
-        categories: true
-      }
-    }
+        categories: true,
+      },
+    },
   },
-  orderBy: [
-    { isDefault: 'desc' },
-    { createdAt: 'desc' }
-  ]
+  orderBy: [{ isDefault: "desc" }, { createdAt: "desc" }],
 });
 ```
 
 ### Get Default Project
+
 ```javascript
 const defaultProject = await prisma.project.findFirst({
   where: {
     userId: user.id,
-    isDefault: true
-  }
+    isDefault: true,
+  },
 });
 ```
 
 ### Create Feedback with Project
+
 ```javascript
 const feedback = await prisma.feedback.create({
   data: {
@@ -75,53 +78,57 @@ const feedback = await prisma.feedback.create({
     projectId: project.id, // Optional - can be null
     content: "User feedback content",
     source: "web_form",
-    category: "feature_request"
-  }
+    category: "feature_request",
+  },
 });
 ```
 
 ### Query Project-Specific Data
+
 ```javascript
 const projectFeedback = await prisma.feedback.findMany({
   where: {
     userId: user.id,
-    projectId: project.id
+    projectId: project.id,
   },
   include: {
     project: true,
-    notes: true
-  }
+    notes: true,
+  },
 });
 ```
 
 ### Query All User Data (Including Legacy)
+
 ```javascript
 const allFeedback = await prisma.feedback.findMany({
   where: {
     userId: user.id,
     OR: [
       { projectId: project.id },
-      { projectId: null } // Include legacy data
-    ]
-  }
+      { projectId: null }, // Include legacy data
+    ],
+  },
 });
 ```
 
 ### Create Project-Specific Category
+
 ```javascript
 const category = await prisma.category.create({
   data: {
     userId: user.id,
     projectId: project.id, // Optional
     name: "Bug Reports",
-    color: "#FF6B6B"
-  }
+    color: "#FF6B6B",
+  },
 });
 ```
 
 ## Migration Commands
 
 ### Run Migration
+
 ```bash
 # Full migration with verification
 node scripts/migrate-projects-feature.js migrate
@@ -134,6 +141,7 @@ node scripts/migrate-projects-feature.js report
 ```
 
 ### Test Schema
+
 ```bash
 # Run all tests
 node scripts/test-projects-schema.js
@@ -152,12 +160,12 @@ node scripts/test-projects-schema.js migration
 // GET /api/projects - List user's projects
 export async function GET(request) {
   const user = await getUser(request);
-  
+
   const projects = await prisma.project.findMany({
     where: { userId: user.id },
-    include: { _count: { select: { feedback: true } } }
+    include: { _count: { select: { feedback: true } } },
   });
-  
+
   return Response.json(projects);
 }
 
@@ -165,15 +173,15 @@ export async function GET(request) {
 export async function POST(request) {
   const user = await getUser(request);
   const { name, description } = await request.json();
-  
+
   const project = await prisma.project.create({
     data: {
       userId: user.id,
       name,
-      description
-    }
+      description,
+    },
   });
-  
+
   return Response.json(project);
 }
 ```
@@ -185,18 +193,18 @@ export async function POST(request) {
 export async function GET(request) {
   const user = await getUser(request);
   const { searchParams } = new URL(request.url);
-  const projectId = searchParams.get('projectId');
-  
+  const projectId = searchParams.get("projectId");
+
   const where = { userId: user.id };
   if (projectId) {
     where.projectId = projectId;
   }
-  
+
   const feedback = await prisma.feedback.findMany({
     where,
-    include: { project: true }
+    include: { project: true },
   });
-  
+
   return Response.json(feedback);
 }
 ```
@@ -204,43 +212,45 @@ export async function GET(request) {
 ## Frontend Integration
 
 ### React Hook for Projects
+
 ```javascript
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
 export function useProjects() {
   const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   useEffect(() => {
-    fetch('/api/projects')
-      .then(res => res.json())
-      .then(data => {
+    fetch("/api/projects")
+      .then((res) => res.json())
+      .then((data) => {
         setProjects(data);
         setLoading(false);
       });
   }, []);
-  
+
   return { projects, loading };
 }
 ```
 
 ### Project Selector Component
+
 ```javascript
 export function ProjectSelector({ selectedProject, onProjectChange }) {
   const { projects } = useProjects();
-  
+
   return (
-    <select 
-      value={selectedProject?.id || ''} 
+    <select
+      value={selectedProject?.id || ""}
       onChange={(e) => {
-        const project = projects.find(p => p.id === e.target.value);
+        const project = projects.find((p) => p.id === e.target.value);
         onProjectChange(project);
       }}
     >
       <option value="">All Projects</option>
-      {projects.map(project => (
+      {projects.map((project) => (
         <option key={project.id} value={project.id}>
-          {project.name} {project.isDefault && '(Default)'}
+          {project.name} {project.isDefault && "(Default)"}
         </option>
       ))}
     </select>
@@ -273,12 +283,14 @@ await prisma.category.findMany({ where: { userId, projectId } });
 ### Common Issues
 
 1. **Migration fails with constraint errors**
+
    ```bash
    # Check for orphaned data
    node scripts/migrate-projects-feature.js verify
    ```
 
 2. **Queries are slow**
+
    ```sql
    -- Check if indexes are being used
    EXPLAIN ANALYZE SELECT * FROM feedback WHERE user_id = $1 AND project_id = $2;
@@ -291,7 +303,7 @@ await prisma.category.findMany({ where: { userId, projectId } });
    try {
      await prisma.project.create({ data: { userId, name } });
    } catch (error) {
-     if (error.code === 'P2002') {
+     if (error.code === "P2002") {
        // Handle duplicate name
      }
    }
@@ -304,23 +316,24 @@ await prisma.category.findMany({ where: { userId, projectId } });
 const usersWithoutDefaults = await prisma.profile.findMany({
   where: {
     projects: {
-      none: { isDefault: true }
-    }
-  }
+      none: { isDefault: true },
+    },
+  },
 });
 
 // Check for orphaned project data
 const orphanedFeedback = await prisma.feedback.findMany({
   where: {
     projectId: { not: null },
-    project: null
-  }
+    project: null,
+  },
 });
 ```
 
 ## Best Practices
 
 1. **Always check for default project**
+
    ```javascript
    let project = await getDefaultProject(userId);
    if (!project) {
@@ -329,25 +342,27 @@ const orphanedFeedback = await prisma.feedback.findMany({
    ```
 
 2. **Handle null projectId gracefully**
+
    ```javascript
    const feedback = await prisma.feedback.findMany({
      where: {
        userId,
-       ...(projectId && { projectId })
-     }
+       ...(projectId && { projectId }),
+     },
    });
    ```
 
 3. **Use transactions for related operations**
+
    ```javascript
    await prisma.$transaction(async (tx) => {
      const project = await tx.project.create({ data: projectData });
      await tx.category.createMany({
-       data: defaultCategories.map(cat => ({
+       data: defaultCategories.map((cat) => ({
          ...cat,
          userId,
-         projectId: project.id
-       }))
+         projectId: project.id,
+       })),
      });
    });
    ```
@@ -357,8 +372,8 @@ const orphanedFeedback = await prisma.feedback.findMany({
    try {
      const project = await prisma.project.create({ data });
    } catch (error) {
-     if (error.code === 'P2002') {
-       throw new Error('Project name already exists');
+     if (error.code === "P2002") {
+       throw new Error("Project name already exists");
      }
      throw error;
    }

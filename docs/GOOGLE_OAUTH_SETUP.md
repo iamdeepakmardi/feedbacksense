@@ -13,11 +13,13 @@ This guide explains how to configure Google OAuth for your FeedbackSense applica
 1. Go to the [Google Cloud Console](https://console.cloud.google.com/)
 2. Create a new project or select an existing one
 3. Enable the Google+ API:
+
    - Go to "APIs & Services" > "Library"
    - Search for "Google+ API"
    - Click and enable it
 
 4. Create OAuth 2.0 credentials:
+
    - Go to "APIs & Services" > "Credentials"
    - Click "Create Credentials" > "OAuth 2.0 Client IDs"
    - Select "Web application"
@@ -72,14 +74,17 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ### Common Issues:
 
 1. **"redirect_uri_mismatch" error**:
+
    - Check that your redirect URIs in Google Console match exactly
    - Ensure you've added both your app's callback and Supabase's callback URL
 
 2. **"Invalid client" error**:
+
    - Verify your Client ID and Secret are correct in Supabase
    - Make sure the Google+ API is enabled
 
 3. **"Site URL not allowed" error**:
+
    - Check your Site URL configuration in Supabase
    - Ensure redirect URLs are properly configured
 
@@ -102,6 +107,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
 ## Database Considerations
 
 When users sign up with Google OAuth:
+
 1. Supabase automatically creates a user in the `auth.users` table
 2. The callback route attempts to create a profile in your application's user table
 3. User information from Google (name, email, avatar) is available in the user metadata

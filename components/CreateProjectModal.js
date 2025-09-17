@@ -1,174 +1,225 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import { supabase } from '@/lib/supabase/client'
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogFooter, 
-  DialogHeader, 
-  DialogTitle 
-} from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select'
-import { Card, CardContent } from '@/components/ui/card'
-import { Badge } from '@/components/ui/badge'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Separator } from '@/components/ui/separator'
-import { 
+import { useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Separator } from "@/components/ui/separator";
+import {
   BuildingOfficeIcon,
   CheckCircleIcon,
-  ExclamationTriangleIcon
-} from '@heroicons/react/24/outline'
+  ExclamationTriangleIcon,
+} from "@heroicons/react/24/outline";
 
 const BUSINESS_TYPES = [
-  { value: 'e-commerce', label: 'E-commerce', icon: '🛒', description: 'Online retail and marketplace' },
-  { value: 'saas', label: 'SaaS', icon: '💻', description: 'Software as a Service' },
-  { value: 'healthcare', label: 'Healthcare', icon: '🏥', description: 'Medical and health services' },
-  { value: 'education', label: 'Education', icon: '🎓', description: 'Educational institutions and e-learning' },
-  { value: 'finance', label: 'Finance', icon: '💰', description: 'Financial services and fintech' },
-  { value: 'real_estate', label: 'Real Estate', icon: '🏠', description: 'Property and real estate services' },
-  { value: 'food_beverage', label: 'Food & Beverage', icon: '🍽️', description: 'Restaurants and food services' },
-  { value: 'retail', label: 'Retail', icon: '🏪', description: 'Physical retail and stores' },
-  { value: 'consulting', label: 'Consulting', icon: '💼', description: 'Professional services and consulting' },
-  { value: 'manufacturing', label: 'Manufacturing', icon: '🏭', description: 'Manufacturing and production' },
-  { value: 'other', label: 'Other', icon: '🏢', description: 'Other business types' }
-]
+  {
+    value: "e-commerce",
+    label: "E-commerce",
+    icon: "🛒",
+    description: "Online retail and marketplace",
+  },
+  {
+    value: "saas",
+    label: "SaaS",
+    icon: "💻",
+    description: "Software as a Service",
+  },
+  {
+    value: "healthcare",
+    label: "Healthcare",
+    icon: "🏥",
+    description: "Medical and health services",
+  },
+  {
+    value: "education",
+    label: "Education",
+    icon: "🎓",
+    description: "Educational institutions and e-learning",
+  },
+  {
+    value: "finance",
+    label: "Finance",
+    icon: "💰",
+    description: "Financial services and fintech",
+  },
+  {
+    value: "real_estate",
+    label: "Real Estate",
+    icon: "🏠",
+    description: "Property and real estate services",
+  },
+  {
+    value: "food_beverage",
+    label: "Food & Beverage",
+    icon: "🍽️",
+    description: "Restaurants and food services",
+  },
+  {
+    value: "retail",
+    label: "Retail",
+    icon: "🏪",
+    description: "Physical retail and stores",
+  },
+  {
+    value: "consulting",
+    label: "Consulting",
+    icon: "💼",
+    description: "Professional services and consulting",
+  },
+  {
+    value: "manufacturing",
+    label: "Manufacturing",
+    icon: "🏭",
+    description: "Manufacturing and production",
+  },
+  {
+    value: "other",
+    label: "Other",
+    icon: "🏢",
+    description: "Other business types",
+  },
+];
 
-export default function CreateProjectModal({ 
-  isOpen, 
-  onClose, 
-  onProjectCreated 
+export default function CreateProjectModal({
+  isOpen,
+  onClose,
+  onProjectCreated,
 }) {
   const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    businessType: ''
-  })
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
-  const [validationErrors, setValidationErrors] = useState({})
+    name: "",
+    description: "",
+    businessType: "",
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [validationErrors, setValidationErrors] = useState({});
 
   const validateForm = () => {
-    const errors = {}
-    
+    const errors = {};
+
     if (!formData.name.trim()) {
-      errors.name = 'Project name is required'
+      errors.name = "Project name is required";
     } else if (formData.name.trim().length < 3) {
-      errors.name = 'Project name must be at least 3 characters'
+      errors.name = "Project name must be at least 3 characters";
     } else if (formData.name.trim().length > 100) {
-      errors.name = 'Project name must be less than 100 characters'
+      errors.name = "Project name must be less than 100 characters";
     }
 
     if (formData.description && formData.description.length > 500) {
-      errors.description = 'Description must be less than 500 characters'
+      errors.description = "Description must be less than 500 characters";
     }
 
     if (!formData.businessType) {
-      errors.businessType = 'Business type is required'
+      errors.businessType = "Business type is required";
     }
 
-    setValidationErrors(errors)
-    return Object.keys(errors).length === 0
-  }
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [field]: value
-    }))
-    
+      [field]: value,
+    }));
+
     // Clear validation error when user starts typing
     if (validationErrors[field]) {
-      setValidationErrors(prev => ({
+      setValidationErrors((prev) => ({
         ...prev,
-        [field]: null
-      }))
+        [field]: null,
+      }));
     }
-  }
+  };
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    
+    e.preventDefault();
+
     if (!validateForm()) {
-      return
+      return;
     }
 
     try {
-      setLoading(true)
-      setError(null)
-      
-      const { data: { session } } = await supabase.auth.getSession()
+      setLoading(true);
+      setError(null);
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
-        throw new Error('No session found')
+        throw new Error("No session found");
       }
 
-      const response = await fetch('/api/projects', {
-        method: 'POST',
+      const response = await fetch("/api/projects", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
           name: formData.name.trim(),
           description: formData.description.trim() || null,
-          businessType: formData.businessType
-        })
-      })
+          businessType: formData.businessType,
+        }),
+      });
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to create project')
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to create project");
       }
 
-      const newProject = await response.json()
-      
+      const newProject = await response.json();
+
       // Reset form
       setFormData({
-        name: '',
-        description: '',
-        businessType: ''
-      })
-      
+        name: "",
+        description: "",
+        businessType: "",
+      });
+
       // Call success callback
       if (onProjectCreated) {
-        onProjectCreated(newProject)
+        onProjectCreated(newProject);
       }
-      
+
       // Close modal
-      onClose()
+      onClose();
     } catch (error) {
-      console.error('Error creating project:', error)
-      setError(error.message)
+      console.error("Error creating project:", error);
+      setError(error.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleClose = () => {
     if (!loading) {
       setFormData({
-        name: '',
-        description: '',
-        businessType: ''
-      })
-      setError(null)
-      setValidationErrors({})
-      onClose()
+        name: "",
+        description: "",
+        businessType: "",
+      });
+      setError(null);
+      setValidationErrors({});
+      onClose();
     }
-  }
+  };
 
-  const selectedBusinessType = BUSINESS_TYPES.find(type => type.value === formData.businessType)
+  const selectedBusinessType = BUSINESS_TYPES.find(
+    (type) => type.value === formData.businessType
+  );
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
@@ -181,7 +232,8 @@ export default function CreateProjectModal({
             Create New Project
           </DialogTitle>
           <DialogDescription>
-            Set up a new project to organize your feedback and analytics. Choose the business type that best matches your project.
+            Set up a new project to organize your feedback and analytics. Choose
+            the business type that best matches your project.
           </DialogDescription>
         </DialogHeader>
 
@@ -206,8 +258,12 @@ export default function CreateProjectModal({
               type="text"
               placeholder="Enter your project name"
               value={formData.name}
-              onChange={(e) => handleInputChange('name', e.target.value)}
-              className={validationErrors.name ? 'border-red-300 focus:border-red-500' : ''}
+              onChange={(e) => handleInputChange("name", e.target.value)}
+              className={
+                validationErrors.name
+                  ? "border-red-300 focus:border-red-500"
+                  : ""
+              }
               disabled={loading}
               maxLength={100}
             />
@@ -221,21 +277,30 @@ export default function CreateProjectModal({
 
           {/* Project Description */}
           <div className="space-y-2">
-            <Label htmlFor="project-description" className="text-base font-medium">
+            <Label
+              htmlFor="project-description"
+              className="text-base font-medium"
+            >
               Description
             </Label>
             <Textarea
               id="project-description"
               placeholder="Describe your project (optional)"
               value={formData.description}
-              onChange={(e) => handleInputChange('description', e.target.value)}
-              className={validationErrors.description ? 'border-red-300 focus:border-red-500' : ''}
+              onChange={(e) => handleInputChange("description", e.target.value)}
+              className={
+                validationErrors.description
+                  ? "border-red-300 focus:border-red-500"
+                  : ""
+              }
               disabled={loading}
               rows={3}
               maxLength={500}
             />
             {validationErrors.description && (
-              <p className="text-sm text-red-600">{validationErrors.description}</p>
+              <p className="text-sm text-red-600">
+                {validationErrors.description}
+              </p>
             )}
             <p className="text-xs text-gray-500">
               {formData.description.length}/500 characters
@@ -259,22 +324,26 @@ export default function CreateProjectModal({
                   key={type.value}
                   className={`cursor-pointer transition-all duration-200 hover:shadow-md ${
                     formData.businessType === type.value
-                      ? 'ring-2 ring-teal-500 bg-teal-50 border-teal-200'
-                      : 'hover:border-gray-300'
+                      ? "ring-2 ring-teal-500 bg-teal-50 border-teal-200"
+                      : "hover:border-gray-300"
                   }`}
-                  onClick={() => handleInputChange('businessType', type.value)}
+                  onClick={() => handleInputChange("businessType", type.value)}
                 >
                   <CardContent className="p-4">
                     <div className="flex items-start gap-3">
                       <div className="text-2xl flex-shrink-0">{type.icon}</div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
-                          <h4 className="font-medium text-gray-900">{type.label}</h4>
+                          <h4 className="font-medium text-gray-900">
+                            {type.label}
+                          </h4>
                           {formData.businessType === type.value && (
                             <CheckCircleIcon className="h-5 w-5 text-teal-600 flex-shrink-0" />
                           )}
                         </div>
-                        <p className="text-sm text-gray-600 mt-1">{type.description}</p>
+                        <p className="text-sm text-gray-600 mt-1">
+                          {type.description}
+                        </p>
                       </div>
                     </div>
                   </CardContent>
@@ -283,7 +352,9 @@ export default function CreateProjectModal({
             </div>
 
             {validationErrors.businessType && (
-              <p className="text-sm text-red-600">{validationErrors.businessType}</p>
+              <p className="text-sm text-red-600">
+                {validationErrors.businessType}
+              </p>
             )}
           </div>
 
@@ -319,7 +390,9 @@ export default function CreateProjectModal({
           <Button
             type="submit"
             onClick={handleSubmit}
-            disabled={loading || !formData.name.trim() || !formData.businessType}
+            disabled={
+              loading || !formData.name.trim() || !formData.businessType
+            }
             className="gap-2"
           >
             {loading ? (
@@ -337,5 +410,5 @@ export default function CreateProjectModal({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
+  );
 }

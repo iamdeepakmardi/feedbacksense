@@ -1,55 +1,64 @@
-'use client'
+"use client";
 
-import { useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
-import UserProfile from '@/components/UserProfile'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { 
-  ArrowLeft, 
-  Settings, 
-  BarChart3, 
-  Plus, 
-  FileUp, 
-  List, 
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+import UserProfile from "@/components/UserProfile";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  ArrowLeft,
+  Settings,
+  BarChart3,
+  Plus,
+  FileUp,
+  List,
   HelpCircle,
   Download,
-  Activity
-} from 'lucide-react'
+  Activity,
+} from "lucide-react";
 
 export default function ProfilePage() {
-  const [user, setUser] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const router = useRouter()
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const router = useRouter();
 
   useEffect(() => {
-    getUser()
-  }, [])
+    getUser();
+  }, []);
 
   const getUser = async () => {
     try {
-      const { data: { user }, error } = await supabase.auth.getUser()
-      
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+
       if (error) {
-        console.error('Error getting user:', error)
-        router.push('/login')
-        return
+        console.error("Error getting user:", error);
+        router.push("/login");
+        return;
       }
 
       if (!user) {
-        router.push('/login')
-        return
+        router.push("/login");
+        return;
       }
 
-      setUser(user)
+      setUser(user);
     } catch (error) {
-      console.error('Error:', error)
-      router.push('/login')
+      console.error("Error:", error);
+      router.push("/login");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   if (loading) {
     return (
@@ -63,69 +72,72 @@ export default function ProfilePage() {
           </Card>
         </div>
       </div>
-    )
+    );
   }
 
   if (!user) {
-    return null // Will redirect to login
+    return null; // Will redirect to login
   }
 
   const quickActions = [
     {
       icon: Settings,
-      title: 'Account Settings',
-      description: 'Password & security',
-      href: '/dashboard/settings',
-      color: 'blue'
+      title: "Account Settings",
+      description: "Password & security",
+      href: "/dashboard/settings",
+      color: "blue",
     },
     {
       icon: BarChart3,
-      title: 'View Analytics',
-      description: 'Dashboard insights',
-      href: '/dashboard',
-      color: 'green'
+      title: "View Analytics",
+      description: "Dashboard insights",
+      href: "/dashboard",
+      color: "green",
     },
     {
       icon: Plus,
-      title: 'Add Feedback',
-      description: 'Create new entry',
-      href: '/dashboard?tab=add-feedback',
-      color: 'purple'
+      title: "Add Feedback",
+      description: "Create new entry",
+      href: "/dashboard?tab=add-feedback",
+      color: "purple",
     },
     {
       icon: FileUp,
-      title: 'Import Data',
-      description: 'Bulk CSV import',
-      href: '/dashboard?tab=import-csv',
-      color: 'orange'
+      title: "Import Data",
+      description: "Bulk CSV import",
+      href: "/dashboard?tab=import-csv",
+      color: "orange",
     },
     {
       icon: List,
-      title: 'All Feedback',
-      description: 'Browse entries',
-      href: '/dashboard?tab=feedback-list',
-      color: 'indigo'
+      title: "All Feedback",
+      description: "Browse entries",
+      href: "/dashboard?tab=feedback-list",
+      color: "indigo",
     },
     {
       icon: Download,
-      title: 'Export Data',
-      description: 'Download reports',
-      href: '#',
-      color: 'teal'
-    }
-  ]
+      title: "Export Data",
+      description: "Download reports",
+      href: "#",
+      color: "teal",
+    },
+  ];
 
   const getColorClasses = (color) => {
     const colors = {
-      blue: 'bg-blue-50 border-blue-200 hover:bg-blue-100 text-blue-700',
-      green: 'bg-green-50 border-green-200 hover:bg-green-100 text-green-700',
-      purple: 'bg-purple-50 border-purple-200 hover:bg-purple-100 text-purple-700',
-      orange: 'bg-orange-50 border-orange-200 hover:bg-orange-100 text-orange-700',
-      indigo: 'bg-indigo-50 border-indigo-200 hover:bg-indigo-100 text-indigo-700',
-      teal: 'bg-teal-50 border-teal-200 hover:bg-teal-100 text-teal-700'
-    }
-    return colors[color] || colors.blue
-  }
+      blue: "bg-blue-50 border-blue-200 hover:bg-blue-100 text-blue-700",
+      green: "bg-green-50 border-green-200 hover:bg-green-100 text-green-700",
+      purple:
+        "bg-purple-50 border-purple-200 hover:bg-purple-100 text-purple-700",
+      orange:
+        "bg-orange-50 border-orange-200 hover:bg-orange-100 text-orange-700",
+      indigo:
+        "bg-indigo-50 border-indigo-200 hover:bg-indigo-100 text-indigo-700",
+      teal: "bg-teal-50 border-teal-200 hover:bg-teal-100 text-teal-700",
+    };
+    return colors[color] || colors.blue;
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
@@ -141,12 +153,14 @@ export default function ProfilePage() {
                 <h1 className="text-2xl font-bold tracking-tight bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
                   My Profile
                 </h1>
-                <p className="text-sm text-muted-foreground">Manage your account and preferences</p>
+                <p className="text-sm text-muted-foreground">
+                  Manage your account and preferences
+                </p>
               </div>
             </div>
             <Button
               variant="ghost"
-              onClick={() => router.push('/dashboard')}
+              onClick={() => router.push("/dashboard")}
               className="gap-2 hover:bg-slate-100"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -163,7 +177,7 @@ export default function ProfilePage() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => router.push('/dashboard')}
+              onClick={() => router.push("/dashboard")}
               className="h-auto p-0 text-muted-foreground hover:text-foreground"
             >
               Dashboard
@@ -177,7 +191,6 @@ export default function ProfilePage() {
       {/* Main Content */}
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto space-y-8">
-          
           {/* Profile Information */}
           <UserProfile user={user} />
 
@@ -195,25 +208,31 @@ export default function ProfilePage() {
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {quickActions.map((action, index) => {
-                  const Icon = action.icon
+                  const Icon = action.icon;
                   return (
                     <Button
                       key={index}
                       variant="outline"
                       onClick={() => router.push(action.href)}
-                      className={`h-auto p-6 flex flex-col items-start gap-3 transition-all duration-200 hover:scale-105 hover:shadow-md ${getColorClasses(action.color)}`}
+                      className={`h-auto p-6 flex flex-col items-start gap-3 transition-all duration-200 hover:scale-105 hover:shadow-md ${getColorClasses(
+                        action.color
+                      )}`}
                     >
                       <div className="flex items-center gap-3 w-full">
                         <div className="h-12 w-12 rounded-xl bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-sm">
                           <Icon className="h-6 w-6" />
                         </div>
                         <div className="text-left flex-1">
-                          <div className="font-semibold text-base">{action.title}</div>
-                          <div className="text-sm opacity-80">{action.description}</div>
+                          <div className="font-semibold text-base">
+                            {action.title}
+                          </div>
+                          <div className="text-sm opacity-80">
+                            {action.description}
+                          </div>
                         </div>
                       </div>
                     </Button>
-                  )
+                  );
                 })}
               </div>
             </CardContent>
@@ -238,32 +257,37 @@ export default function ProfilePage() {
                 >
                   <div className="text-2xl">📚</div>
                   <div className="font-medium">Documentation</div>
-                  <div className="text-xs text-muted-foreground">Learn how to use all features</div>
+                  <div className="text-xs text-muted-foreground">
+                    Learn how to use all features
+                  </div>
                 </Button>
-                
+
                 <Button
                   variant="outline"
                   className="h-auto p-4 flex flex-col gap-2 hover:bg-green-50 hover:border-green-200"
                 >
                   <div className="text-2xl">💬</div>
                   <div className="font-medium">Contact Support</div>
-                  <div className="text-xs text-muted-foreground">Get help from our team</div>
+                  <div className="text-xs text-muted-foreground">
+                    Get help from our team
+                  </div>
                 </Button>
-                
+
                 <Button
                   variant="outline"
                   className="h-auto p-4 flex flex-col gap-2 hover:bg-purple-50 hover:border-purple-200"
                 >
                   <div className="text-2xl">🎯</div>
                   <div className="font-medium">Feature Requests</div>
-                  <div className="text-xs text-muted-foreground">Suggest improvements</div>
+                  <div className="text-xs text-muted-foreground">
+                    Suggest improvements
+                  </div>
                 </Button>
               </div>
             </CardContent>
           </Card>
-
         </div>
       </main>
     </div>
-  )
+  );
 }

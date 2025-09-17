@@ -16,33 +16,33 @@ model Profile {
   timezone      String?        @default("UTC")
   createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  projects      Project[]
   activityLogs  ActivityLog[]
   categories    Category[]
   feedback      Feedback[]
   feedbackNotes FeedbackNote[]
-  projects      Project[]
 
   @@map("profiles")
 }
 
 model Project {
-  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId        String          @map("user_id") @db.Uuid
-  name          String
-  description   String?
-  businessType  String?         @map("business_type")
-  settings      Json            @default("{}")
-  isDefault     Boolean         @default(false) @map("is_default")
-  isArchived    Boolean         @default(false) @map("is_archived")
-  archivedAt    DateTime?       @map("archived_at") @db.Timestamptz(6)
-  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  name         String
+  description  String?
+  businessType String?   @map("business_type")
+  settings     Json      @default("{}")
+  isDefault    Boolean   @default(false) @map("is_default")
+  isArchived   Boolean   @default(false) @map("is_archived")
+  archivedAt   DateTime? @map("archived_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
   // Relationships
-  user          Profile         @relation(fields: [userId], references: [id], onDelete: Cascade)
-  feedback      Feedback[]
-  categories    Category[]
-  
+  user       Profile    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feedback   Feedback[]
+  categories Category[]
+
   @@unique([userId, name])
   @@index([userId])
   @@index([isDefault])

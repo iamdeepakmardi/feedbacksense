@@ -7,12 +7,14 @@ This document describes the implementation of batch processing for Gemini AI to 
 ## Problem Solved
 
 **Before:** Individual API calls for each feedback item
+
 - 100 feedback items = 100 API calls
 - Hit 15/minute free tier limit quickly
 - Slow processing with individual delays
 - Poor user experience with frequent rate limit errors
 
 **After:** Batch processing multiple items per API call
+
 - 100 feedback items = ~7 API calls (batches of 15)
 - Stay within free tier limits easily
 - 10-15x faster processing
@@ -23,6 +25,7 @@ This document describes the implementation of batch processing for Gemini AI to 
 ### 1. Core Batch Processing (`lib/geminiAI.js`)
 
 #### `batchCategorizeFeedback(feedbackTexts, maxBatchSize)`
+
 - Processes multiple feedback items in a single API call
 - Intelligent batch size calculation based on content length
 - Automatic fallback to individual processing if batch fails
@@ -30,14 +33,14 @@ This document describes the implementation of batch processing for Gemini AI to 
 
 ```javascript
 // Example usage
-const results = await batchCategorizeFeedback([
-  "Great product!",
-  "Found a bug in the app",
-  "Need refund please"
-], 15);
+const results = await batchCategorizeFeedback(
+  ["Great product!", "Found a bug in the app", "Need refund please"],
+  15
+);
 ```
 
 #### Key Features:
+
 - **Smart Batching:** Automatically calculates optimal batch size
 - **Token Awareness:** Estimates token usage to avoid API limits
 - **Fallback Mechanism:** Falls back to individual processing on batch failure
@@ -47,6 +50,7 @@ const results = await batchCategorizeFeedback([
 ### 2. Enhanced Sentiment Analysis (`lib/sentimentAnalysis.js`)
 
 #### `batchAnalyzeAndCategorizeFeedback(texts, maxBatchSize, onProgress)`
+
 - Combines sentiment analysis with AI categorization
 - Runs sentiment analysis in parallel (fast)
 - Uses batch AI categorization (slow but efficient)
@@ -71,7 +75,7 @@ export const BATCH_CONFIG = {
   DEFAULT_BATCH_SIZE: 15,
   MAX_BATCH_SIZE: 20,
   DELAY_BETWEEN_BATCHES: 2000,
-  MAX_TOKENS_PER_REQUEST: 30000
+  MAX_TOKENS_PER_REQUEST: 30000,
 };
 ```
 
@@ -102,18 +106,21 @@ const analysisResults = await batchAnalyzeAndCategorizeFeedback(
 ## Performance Improvements
 
 ### API Call Reduction
-| Operation | Before (Individual) | After (Batch) | Improvement |
-|-----------|-------------------|---------------|-------------|
-| 100 items | 100 API calls | ~7 API calls | 93% reduction |
-| 500 items | 500 API calls | ~34 API calls | 93% reduction |
-| 1000 items | 1000 API calls | ~67 API calls | 93% reduction |
+
+| Operation  | Before (Individual) | After (Batch) | Improvement   |
+| ---------- | ------------------- | ------------- | ------------- |
+| 100 items  | 100 API calls       | ~7 API calls  | 93% reduction |
+| 500 items  | 500 API calls       | ~34 API calls | 93% reduction |
+| 1000 items | 1000 API calls      | ~67 API calls | 93% reduction |
 
 ### Processing Speed
+
 - **CSV Import:** 10-15x faster for large files
 - **Bulk Re-analysis:** 90% reduction in processing time
 - **Rate Limiting:** Stays within free tier limits easily
 
 ### User Experience
+
 - **Progress Tracking:** Real-time batch progress updates
 - **Error Handling:** Graceful fallback mechanisms
 - **Resource Efficiency:** Better memory and network usage
@@ -121,26 +128,29 @@ const analysisResults = await batchAnalyzeAndCategorizeFeedback(
 ## Usage Examples
 
 ### CSV Import
+
 ```javascript
 // Automatically uses batch processing
 const file = // CSV file
-await handleImport(); // Processes in batches of 15
+  await handleImport(); // Processes in batches of 15
 ```
 
 ### Bulk Re-analysis
+
 ```javascript
 // API call with batch processing
-fetch('/api/feedback/reanalyze', {
-  method: 'POST',
+fetch("/api/feedback/reanalyze", {
+  method: "POST",
   body: JSON.stringify({
-    batchSize: 15 // Optional: override default
-  })
+    batchSize: 15, // Optional: override default
+  }),
 });
 ```
 
 ### Custom Batch Processing
+
 ```javascript
-import { batchCategorizeFeedback } from '@/lib/geminiAI';
+import { batchCategorizeFeedback } from "@/lib/geminiAI";
 
 const feedbacks = ["text1", "text2", "text3"];
 const results = await batchCategorizeFeedback(feedbacks, 10);
@@ -149,17 +159,20 @@ const results = await batchCategorizeFeedback(feedbacks, 10);
 ## Configuration Options
 
 ### Batch Sizes
+
 - **Default:** 15 items per batch
 - **CSV Import:** 15 items per batch
 - **Re-analysis:** 15 items per batch
 - **Maximum:** 20 items per batch (safety limit)
 
 ### Rate Limiting
+
 - **Requests per minute:** 15 (free tier safe)
 - **Delay between batches:** 2 seconds
 - **Retry attempts:** 3 times with backoff
 
 ### Token Management
+
 - **Estimated tokens per feedback:** 100 tokens
 - **Maximum tokens per request:** 30,000 tokens
 - **Automatic batch size adjustment:** Based on content length
@@ -167,6 +180,7 @@ const results = await batchCategorizeFeedback(feedbacks, 10);
 ## Monitoring and Debugging
 
 ### Console Logging
+
 The implementation provides detailed logging:
 
 ```
@@ -187,6 +201,7 @@ The implementation provides detailed logging:
 ```
 
 ### Error Handling
+
 - **Batch Failure:** Automatic fallback to individual processing
 - **Rate Limiting:** Intelligent delay and retry mechanisms
 - **API Errors:** Graceful degradation with fallback categorization
@@ -200,6 +215,7 @@ node scripts/test-batch-processing.js
 ```
 
 Tests include:
+
 - ✅ Gemini AI batch processing
 - ✅ Full sentiment + AI analysis
 - ✅ Configuration validation
@@ -208,21 +224,25 @@ Tests include:
 ## Benefits Achieved
 
 ### 1. **Rate Limit Compliance**
+
 - Reduced API calls by 90%+
 - Stays within 15 requests/minute limit
 - No more rate limit errors for users
 
 ### 2. **Performance Improvement**
+
 - 10-15x faster processing
 - Better resource utilization
 - Improved user experience
 
 ### 3. **Scalability**
+
 - Handles large CSV files efficiently
 - Supports bulk operations without issues
 - Future-proof for increased usage
 
 ### 4. **Reliability**
+
 - Robust error handling
 - Automatic fallback mechanisms
 - Consistent results regardless of batch size
@@ -238,6 +258,7 @@ Tests include:
 ## Migration Notes
 
 The batch processing implementation is **backward compatible**:
+
 - Existing individual processing functions still work
 - APIs automatically use batch processing when beneficial
 - No breaking changes to existing functionality

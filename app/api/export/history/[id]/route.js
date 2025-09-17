@@ -1,23 +1,25 @@
-import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { cookies } from 'next/headers';
-import { prisma } from '@/lib/prisma';
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
 
 // GET /api/export/history/[id] - Get specific export details
 export async function GET(request, { params }) {
   try {
     const { supabase } = createClient();
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
 
     if (sessionError || !session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { id } = params;
 
     if (!id) {
       return NextResponse.json(
-        { error: 'Export ID is required' },
+        { error: "Export ID is required" },
         { status: 400 }
       );
     }
@@ -26,31 +28,30 @@ export async function GET(request, { params }) {
     const exportHistory = await prisma.exportHistory.findFirst({
       where: {
         id,
-        userId: session.user.id
+        userId: session.user.id,
       },
       include: {
         progress: {
-          orderBy: { updatedAt: 'asc' }
-        }
-      }
+          orderBy: { updatedAt: "asc" },
+        },
+      },
     });
 
     if (!exportHistory) {
       return NextResponse.json(
-        { error: 'Export record not found' },
+        { error: "Export record not found" },
         { status: 404 }
       );
     }
 
     return NextResponse.json({
       success: true,
-      data: exportHistory
+      data: exportHistory,
     });
-
   } catch (error) {
-    console.error('Export history GET by ID error:', error);
+    console.error("Export history GET by ID error:", error);
     return NextResponse.json(
-      { error: 'Failed to fetch export record', details: error.message },
+      { error: "Failed to fetch export record", details: error.message },
       { status: 500 }
     );
   }
@@ -60,10 +61,13 @@ export async function GET(request, { params }) {
 export async function PUT(request, { params }) {
   try {
     const { supabase } = createClient();
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
 
     if (sessionError || !session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { id } = params;
@@ -71,7 +75,7 @@ export async function PUT(request, { params }) {
 
     if (!id) {
       return NextResponse.json(
-        { error: 'Export ID is required' },
+        { error: "Export ID is required" },
         { status: 400 }
       );
     }
@@ -80,13 +84,13 @@ export async function PUT(request, { params }) {
     const existingExport = await prisma.exportHistory.findFirst({
       where: {
         id,
-        userId: session.user.id
-      }
+        userId: session.user.id,
+      },
     });
 
     if (!existingExport) {
       return NextResponse.json(
-        { error: 'Export record not found' },
+        { error: "Export record not found" },
         { status: 404 }
       );
     }
@@ -98,17 +102,14 @@ export async function PUT(request, { params }) {
       recordCount,
       metadata,
       errorMessage,
-      retryCount
+      retryCount,
     } = body;
 
     // Validate status if provided
     if (status) {
-      const validStatuses = ['pending', 'processing', 'completed', 'failed'];
+      const validStatuses = ["pending", "processing", "completed", "failed"];
       if (!validStatuses.includes(status)) {
-        return NextResponse.json(
-          { error: 'Invalid status' },
-          { status: 400 }
-        );
+        return NextResponse.json({ error: "Invalid status" }, { status: 400 });
       }
     }
 
@@ -123,7 +124,7 @@ export async function PUT(request, { params }) {
     if (retryCount !== undefined) updateData.retryCount = retryCount;
 
     // Set completion time if status is completed
-    if (status === 'completed') {
+    if (status === "completed") {
       updateData.completedAt = new Date();
     }
 
@@ -133,34 +134,33 @@ export async function PUT(request, { params }) {
       data: updateData,
       include: {
         progress: {
-          orderBy: { updatedAt: 'desc' },
-          take: 1
-        }
-      }
+          orderBy: { updatedAt: "desc" },
+          take: 1,
+        },
+      },
     });
 
     // Log activity
     await prisma.activityLog.create({
       data: {
         userId: session.user.id,
-        action: 'export_updated',
+        action: "export_updated",
         details: {
           exportId: id,
           updatedFields: Object.keys(updateData),
-          newStatus: status
-        }
-      }
+          newStatus: status,
+        },
+      },
     });
 
     return NextResponse.json({
       success: true,
-      data: updatedExport
+      data: updatedExport,
     });
-
   } catch (error) {
-    console.error('Export history PUT error:', error);
+    console.error("Export history PUT error:", error);
     return NextResponse.json(
-      { error: 'Failed to update export record', details: error.message },
+      { error: "Failed to update export record", details: error.message },
       { status: 500 }
     );
   }
@@ -170,17 +170,20 @@ export async function PUT(request, { params }) {
 export async function DELETE(request, { params }) {
   try {
     const { supabase } = createClient();
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
 
     if (sessionError || !session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { id } = params;
 
     if (!id) {
       return NextResponse.json(
-        { error: 'Export ID is required' },
+        { error: "Export ID is required" },
         { status: 400 }
       );
     }
@@ -189,44 +192,43 @@ export async function DELETE(request, { params }) {
     const existingExport = await prisma.exportHistory.findFirst({
       where: {
         id,
-        userId: session.user.id
-      }
+        userId: session.user.id,
+      },
     });
 
     if (!existingExport) {
       return NextResponse.json(
-        { error: 'Export record not found' },
+        { error: "Export record not found" },
         { status: 404 }
       );
     }
 
     // Delete export history record (progress records will be deleted by cascade)
     await prisma.exportHistory.delete({
-      where: { id }
+      where: { id },
     });
 
     // Log activity
     await prisma.activityLog.create({
       data: {
         userId: session.user.id,
-        action: 'export_deleted',
+        action: "export_deleted",
         details: {
           exportId: id,
           exportType: existingExport.exportType,
-          status: existingExport.status
-        }
-      }
+          status: existingExport.status,
+        },
+      },
     });
 
     return NextResponse.json({
       success: true,
-      message: 'Export record deleted successfully'
+      message: "Export record deleted successfully",
     });
-
   } catch (error) {
-    console.error('Export history DELETE error:', error);
+    console.error("Export history DELETE error:", error);
     return NextResponse.json(
-      { error: 'Failed to delete export record', details: error.message },
+      { error: "Failed to delete export record", details: error.message },
       { status: 500 }
     );
   }

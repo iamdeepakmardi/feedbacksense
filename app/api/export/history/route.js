@@ -1,25 +1,27 @@
-import { NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
-import { cookies } from 'next/headers';
-import { prisma } from '@/lib/prisma';
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { prisma } from "@/lib/prisma";
 
 // GET /api/export/history - List user's export history with pagination
 export async function GET(request) {
   try {
     const { supabase } = createClient();
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
 
     if (sessionError || !session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '10');
-    const status = searchParams.get('status');
-    const exportType = searchParams.get('export_type');
-    const sortBy = searchParams.get('sort_by') || 'created_at';
-    const sortOrder = searchParams.get('sort_order') || 'desc';
+    const page = parseInt(searchParams.get("page") || "1");
+    const limit = parseInt(searchParams.get("limit") || "10");
+    const status = searchParams.get("status");
+    const exportType = searchParams.get("export_type");
+    const sortBy = searchParams.get("sort_by") || "created_at";
+    const sortOrder = searchParams.get("sort_order") || "desc";
 
     const skip = (page - 1) * limit;
 
@@ -27,12 +29,12 @@ export async function GET(request) {
     const where = {
       userId: session.user.id,
       ...(status && { status }),
-      ...(exportType && { exportType })
+      ...(exportType && { exportType }),
     };
 
     // Build orderBy clause
     const orderBy = {
-      [sortBy]: sortOrder.toLowerCase()
+      [sortBy]: sortOrder.toLowerCase(),
     };
 
     // Get export history with pagination
@@ -44,12 +46,12 @@ export async function GET(request) {
         take: limit,
         include: {
           progress: {
-            orderBy: { updatedAt: 'desc' },
-            take: 1
-          }
-        }
+            orderBy: { updatedAt: "desc" },
+            take: 1,
+          },
+        },
       }),
-      prisma.exportHistory.count({ where })
+      prisma.exportHistory.count({ where }),
     ]);
 
     // Calculate pagination metadata
@@ -66,14 +68,13 @@ export async function GET(request) {
         totalCount,
         hasNextPage,
         hasPrevPage,
-        limit
-      }
+        limit,
+      },
     });
-
   } catch (error) {
-    console.error('Export history GET error:', error);
+    console.error("Export history GET error:", error);
     return NextResponse.json(
-      { error: 'Failed to fetch export history', details: error.message },
+      { error: "Failed to fetch export history", details: error.message },
       { status: 500 }
     );
   }
@@ -83,10 +84,13 @@ export async function GET(request) {
 export async function POST(request) {
   try {
     const { supabase } = createClient();
-    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError,
+    } = await supabase.auth.getSession();
 
     if (sessionError || !session) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const body = await request.json();
@@ -94,36 +98,33 @@ export async function POST(request) {
       exportType,
       configuration = {},
       filePath,
-      status = 'pending',
+      status = "pending",
       fileSize,
       recordCount,
-      metadata = {}
+      metadata = {},
     } = body;
 
     // Validate required fields
     if (!exportType) {
       return NextResponse.json(
-        { error: 'Export type is required' },
+        { error: "Export type is required" },
         { status: 400 }
       );
     }
 
     // Validate export type
-    const validExportTypes = ['csv', 'pdf', 'excel', 'json'];
+    const validExportTypes = ["csv", "pdf", "excel", "json"];
     if (!validExportTypes.includes(exportType)) {
       return NextResponse.json(
-        { error: 'Invalid export type' },
+        { error: "Invalid export type" },
         { status: 400 }
       );
     }
 
     // Validate status
-    const validStatuses = ['pending', 'processing', 'completed', 'failed'];
+    const validStatuses = ["pending", "processing", "completed", "failed"];
     if (!validStatuses.includes(status)) {
-      return NextResponse.json(
-        { error: 'Invalid status' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
     }
 
     // Create export history record
@@ -137,22 +138,22 @@ export async function POST(request) {
         fileSize,
         recordCount,
         metadata,
-        ...(status === 'completed' && { completedAt: new Date() })
+        ...(status === "completed" && { completedAt: new Date() }),
       },
       include: {
-        progress: true
-      }
+        progress: true,
+      },
     });
 
     // Create initial progress record
-    if (status === 'pending' || status === 'processing') {
+    if (status === "pending" || status === "processing") {
       await prisma.exportProgress.create({
         data: {
           exportId: exportHistory.id,
-          stage: 'initialization',
+          stage: "initialization",
           progressPercent: 0,
-          message: 'Export initialized'
-        }
+          message: "Export initialized",
+        },
       });
     }
 
@@ -160,24 +161,26 @@ export async function POST(request) {
     await prisma.activityLog.create({
       data: {
         userId: session.user.id,
-        action: 'export_created',
+        action: "export_created",
         details: {
           exportId: exportHistory.id,
           exportType,
-          status
-        }
-      }
+          status,
+        },
+      },
     });
 
-    return NextResponse.json({
-      success: true,
-      data: exportHistory
-    }, { status: 201 });
-
-  } catch (error) {
-    console.error('Export history POST error:', error);
     return NextResponse.json(
-      { error: 'Failed to create export record', details: error.message },
+      {
+        success: true,
+        data: exportHistory,
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    console.error("Export history POST error:", error);
+    return NextResponse.json(
+      { error: "Failed to create export record", details: error.message },
       { status: 500 }
     );
   }

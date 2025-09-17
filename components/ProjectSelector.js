@@ -1,144 +1,152 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabase/client'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select'
-import { 
+import { useState, useEffect } from "react";
+import { supabase } from "@/lib/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   FolderOpenIcon,
   PlusIcon,
   BuildingOfficeIcon,
-  ChevronDownIcon
-} from '@heroicons/react/24/outline'
+  ChevronDownIcon,
+} from "@heroicons/react/24/outline";
 
-export default function ProjectSelector({ 
-  currentProject, 
-  onProjectChange, 
+export default function ProjectSelector({
+  currentProject,
+  onProjectChange,
   onCreateProject,
-  className = "" 
+  className = "",
 }) {
-  const [projects, setProjects] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [switching, setSwitching] = useState(false)
-  const [error, setError] = useState(null)
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [switching, setSwitching] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    fetchProjects()
-  }, [])
+    fetchProjects();
+  }, []);
 
   const fetchProjects = async () => {
     try {
-      setLoading(true)
-      setError(null)
-      
-      const { data: { session } } = await supabase.auth.getSession()
+      setLoading(true);
+      setError(null);
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
-        throw new Error('No session found')
+        throw new Error("No session found");
       }
 
-      const response = await fetch('/api/projects', {
+      const response = await fetch("/api/projects", {
         headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
 
       if (!response.ok) {
-        throw new Error('Failed to fetch projects')
+        throw new Error("Failed to fetch projects");
       }
 
-      const data = await response.json()
-      setProjects(data || [])
+      const data = await response.json();
+      setProjects(data || []);
     } catch (error) {
-      console.error('Error fetching projects:', error)
-      setError(error.message)
+      console.error("Error fetching projects:", error);
+      setError(error.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleProjectSwitch = async (projectId) => {
-    if (!projectId || projectId === currentProject?.id) return
-    
+    if (!projectId || projectId === currentProject?.id) return;
+
     try {
-      setSwitching(true)
-      setError(null)
-      
-      const { data: { session } } = await supabase.auth.getSession()
+      setSwitching(true);
+      setError(null);
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
-        throw new Error('No session found')
+        throw new Error("No session found");
       }
 
       const response = await fetch(`/api/projects/${projectId}/switch`, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
 
       if (!response.ok) {
-        throw new Error('Failed to switch project')
+        throw new Error("Failed to switch project");
       }
 
-      const updatedProject = await response.json()
-      
+      const updatedProject = await response.json();
+
       // Call the callback with the new project
       if (onProjectChange) {
-        onProjectChange(updatedProject)
+        onProjectChange(updatedProject);
       }
-      
+
       // Optionally refresh the page to ensure all components update
-      window.location.reload()
+      window.location.reload();
     } catch (error) {
-      console.error('Error switching project:', error)
-      setError(error.message)
+      console.error("Error switching project:", error);
+      setError(error.message);
     } finally {
-      setSwitching(false)
+      setSwitching(false);
     }
-  }
+  };
 
   const getBusinessTypeIcon = (businessType) => {
     switch (businessType?.toLowerCase()) {
-      case 'e-commerce':
-        return '🛒'
-      case 'saas':
-        return '💻'
-      case 'healthcare':
-        return '🏥'
-      case 'education':
-        return '🎓'
-      case 'finance':
-        return '💰'
-      case 'real_estate':
-        return '🏠'
-      case 'food_beverage':
-        return '🍽️'
-      case 'retail':
-        return '🏪'
-      case 'consulting':
-        return '💼'
-      case 'manufacturing':
-        return '🏭'
+      case "e-commerce":
+        return "🛒";
+      case "saas":
+        return "💻";
+      case "healthcare":
+        return "🏥";
+      case "education":
+        return "🎓";
+      case "finance":
+        return "💰";
+      case "real_estate":
+        return "🏠";
+      case "food_beverage":
+        return "🍽️";
+      case "retail":
+        return "🏪";
+      case "consulting":
+        return "💼";
+      case "manufacturing":
+        return "🏭";
       default:
-        return '🏢'
+        return "🏢";
     }
-  }
+  };
 
   const formatBusinessType = (businessType) => {
-    if (!businessType) return 'General'
-    return businessType.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())
-  }
+    if (!businessType) return "General";
+    return businessType
+      .replace(/_/g, " ")
+      .replace(/\b\w/g, (l) => l.toUpperCase());
+  };
 
   if (loading) {
     return (
-      <Card className={`bg-white/80 backdrop-blur-sm shadow-sm border border-stone-200 ${className}`}>
+      <Card
+        className={`bg-white/80 backdrop-blur-sm shadow-sm border border-stone-200 ${className}`}
+      >
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-teal-600"></div>
@@ -146,7 +154,7 @@ export default function ProjectSelector({
           </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   if (error) {
@@ -166,11 +174,13 @@ export default function ProjectSelector({
           </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
-    <Card className={`bg-white/80 backdrop-blur-sm shadow-sm border border-stone-200 hover:shadow-md transition-shadow ${className}`}>
+    <Card
+      className={`bg-white/80 backdrop-blur-sm shadow-sm border border-stone-200 hover:shadow-md transition-shadow ${className}`}
+    >
       <CardContent className="p-4">
         <div className="flex items-center justify-between gap-4">
           {/* Current Project Info */}
@@ -188,16 +198,18 @@ export default function ProjectSelector({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <h3 className="font-semibold text-gray-900 truncate">
-                    {currentProject?.name || 'No Project Selected'}
+                    {currentProject?.name || "No Project Selected"}
                   </h3>
                   {currentProject && (
                     <Badge className="bg-teal-100 text-teal-700 hover:bg-teal-200 text-xs">
-                      {getBusinessTypeIcon(currentProject.businessType)} {formatBusinessType(currentProject.businessType)}
+                      {getBusinessTypeIcon(currentProject.businessType)}{" "}
+                      {formatBusinessType(currentProject.businessType)}
                     </Badge>
                   )}
                 </div>
                 <p className="text-sm text-gray-600 truncate">
-                  {currentProject?.description || 'Select a project to continue'}
+                  {currentProject?.description ||
+                    "Select a project to continue"}
                 </p>
               </div>
             </div>
@@ -208,7 +220,7 @@ export default function ProjectSelector({
             {projects.length > 0 && (
               <>
                 <Select
-                  value={currentProject?.id || ''}
+                  value={currentProject?.id || ""}
                   onValueChange={handleProjectSwitch}
                   disabled={switching}
                 >
@@ -250,7 +262,7 @@ export default function ProjectSelector({
                     ))}
                   </SelectContent>
                 </Select>
-                
+
                 <div className="h-6 w-px bg-stone-200"></div>
               </>
             )}
@@ -258,7 +270,7 @@ export default function ProjectSelector({
             {/* Quick Stats */}
             {projects.length > 0 && (
               <Badge className="bg-stone-100 text-stone-700 hover:bg-stone-200">
-                📁 {projects.length} project{projects.length !== 1 ? 's' : ''}
+                📁 {projects.length} project{projects.length !== 1 ? "s" : ""}
               </Badge>
             )}
 
@@ -281,10 +293,12 @@ export default function ProjectSelector({
             <div className="flex items-center justify-between text-sm text-gray-600">
               <div className="flex items-center gap-4">
                 <span className="flex items-center gap-1">
-                  📊 Created {new Date(currentProject.createdAt).toLocaleDateString()}
+                  📊 Created{" "}
+                  {new Date(currentProject.createdAt).toLocaleDateString()}
                 </span>
                 <span className="flex items-center gap-1">
-                  🔄 Updated {new Date(currentProject.updatedAt).toLocaleDateString()}
+                  🔄 Updated{" "}
+                  {new Date(currentProject.updatedAt).toLocaleDateString()}
                 </span>
               </div>
               {currentProject.isDefault && (
@@ -297,5 +311,5 @@ export default function ProjectSelector({
         )}
       </CardContent>
     </Card>
-  )
+  );
 }

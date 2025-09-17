@@ -1,66 +1,66 @@
-'use client'
+"use client";
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { useProject } from '@/contexts/ProjectContext'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select'
-import { 
+import { useState } from "react";
+import Link from "next/link";
+import { useProject } from "@/contexts/ProjectContext";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   ChevronRightIcon,
   FolderOpenIcon,
   ArrowLeftIcon,
-  BuildingOfficeIcon
-} from '@heroicons/react/24/outline'
+  BuildingOfficeIcon,
+} from "@heroicons/react/24/outline";
 
 const BUSINESS_TYPES = {
-  'e-commerce': { label: 'E-commerce', icon: '🛒' },
-  'saas': { label: 'SaaS', icon: '💻' },
-  'healthcare': { label: 'Healthcare', icon: '🏥' },
-  'education': { label: 'Education', icon: '🎓' },
-  'finance': { label: 'Finance', icon: '💰' },
-  'real_estate': { label: 'Real Estate', icon: '🏠' },
-  'food_beverage': { label: 'Food & Beverage', icon: '🍽️' },
-  'retail': { label: 'Retail', icon: '🏪' },
-  'consulting': { label: 'Consulting', icon: '💼' },
-  'manufacturing': { label: 'Manufacturing', icon: '🏭' },
-  'other': { label: 'Other', icon: '🏢' }
-}
+  "e-commerce": { label: "E-commerce", icon: "🛒" },
+  saas: { label: "SaaS", icon: "💻" },
+  healthcare: { label: "Healthcare", icon: "🏥" },
+  education: { label: "Education", icon: "🎓" },
+  finance: { label: "Finance", icon: "💰" },
+  real_estate: { label: "Real Estate", icon: "🏠" },
+  food_beverage: { label: "Food & Beverage", icon: "🍽️" },
+  retail: { label: "Retail", icon: "🏪" },
+  consulting: { label: "Consulting", icon: "💼" },
+  manufacturing: { label: "Manufacturing", icon: "🏭" },
+  other: { label: "Other", icon: "🏢" },
+};
 
-export default function ProjectHeader({ 
-  showBackButton = false, 
+export default function ProjectHeader({
+  showBackButton = false,
   title,
   subtitle,
-  actions = null 
+  actions = null,
 }) {
-  const { project, projects, switchProject, loading } = useProject()
-  const [switching, setSwitching] = useState(false)
+  const { project, projects, switchProject, loading } = useProject();
+  const [switching, setSwitching] = useState(false);
 
   const getBusinessTypeIcon = (businessType) => {
-    return BUSINESS_TYPES[businessType]?.icon || '🏢'
-  }
+    return BUSINESS_TYPES[businessType]?.icon || "🏢";
+  };
 
   const formatBusinessType = (businessType) => {
-    return BUSINESS_TYPES[businessType]?.label || 'Other'
-  }
+    return BUSINESS_TYPES[businessType]?.label || "Other";
+  };
 
   const handleProjectSwitch = async (newProjectId) => {
-    if (!newProjectId || newProjectId === project?.id) return
-    
-    setSwitching(true)
+    if (!newProjectId || newProjectId === project?.id) return;
+
+    setSwitching(true);
     try {
-      switchProject(newProjectId)
+      switchProject(newProjectId);
     } finally {
       // Reset switching state after a delay to account for navigation
-      setTimeout(() => setSwitching(false), 1000)
+      setTimeout(() => setSwitching(false), 1000);
     }
-  }
+  };
 
   if (loading) {
     return (
@@ -72,7 +72,7 @@ export default function ProjectHeader({
           </div>
         </div>
       </header>
-    )
+    );
   }
 
   return (
@@ -82,7 +82,7 @@ export default function ProjectHeader({
         <div className="flex items-center gap-4 min-w-0 flex-1">
           {/* Back to Projects Button */}
           {showBackButton && (
-            <Link 
+            <Link
               href="/projects"
               className="flex items-center gap-2 text-gray-500 hover:text-gray-700 transition-colors"
             >
@@ -93,8 +93,8 @@ export default function ProjectHeader({
 
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-sm">
-            <Link 
-              href="/projects" 
+            <Link
+              href="/projects"
               className="text-gray-500 hover:text-gray-700 transition-colors"
             >
               Projects
@@ -102,10 +102,10 @@ export default function ProjectHeader({
             <ChevronRightIcon className="h-4 w-4 text-gray-400" />
             <div className="flex items-center gap-2">
               <span className="text-lg">
-                {project ? getBusinessTypeIcon(project.businessType) : '📁'}
+                {project ? getBusinessTypeIcon(project.businessType) : "📁"}
               </span>
               <span className="font-semibold text-gray-900 truncate">
-                {project?.name || 'Loading...'}
+                {project?.name || "Loading..."}
               </span>
             </div>
           </div>
@@ -129,14 +129,10 @@ export default function ProjectHeader({
         {(title || subtitle) && (
           <div className="flex-1 text-center">
             {title && (
-              <h1 className="text-xl font-semibold text-gray-900">
-                {title}
-              </h1>
+              <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
             )}
             {subtitle && (
-              <p className="text-sm text-gray-600 mt-1">
-                {subtitle}
-              </p>
+              <p className="text-sm text-gray-600 mt-1">{subtitle}</p>
             )}
           </div>
         )}
@@ -146,7 +142,7 @@ export default function ProjectHeader({
           {/* Project Switcher */}
           {projects.length > 1 && (
             <Select
-              value={project?.id || ''}
+              value={project?.id || ""}
               onValueChange={handleProjectSwitch}
               disabled={switching}
             >
@@ -174,7 +170,9 @@ export default function ProjectHeader({
                       </span>
                       <div className="flex flex-col min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium truncate">{proj.name}</span>
+                          <span className="font-medium truncate">
+                            {proj.name}
+                          </span>
                           {proj.isDefault && (
                             <Badge className="bg-amber-100 text-amber-700 text-xs">
                               Default
@@ -198,7 +196,7 @@ export default function ProjectHeader({
           {/* Project Count Badge */}
           {projects.length > 0 && (
             <Badge className="bg-stone-100 text-stone-700 hover:bg-stone-200">
-              📁 {projects.length} project{projects.length !== 1 ? 's' : ''}
+              📁 {projects.length} project{projects.length !== 1 ? "s" : ""}
             </Badge>
           )}
 
@@ -229,5 +227,5 @@ export default function ProjectHeader({
         </div>
       )}
     </header>
-  )
+  );
 }

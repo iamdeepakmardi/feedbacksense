@@ -1,32 +1,38 @@
-'use client'
+"use client";
 
-import { useState, useEffect } from 'react'
-import { supabase } from '@/lib/supabase/client'
-import CreateProjectModal from './CreateProjectModal'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Separator } from '@/components/ui/separator'
-import { 
-  Dialog, 
-  DialogContent, 
-  DialogDescription, 
-  DialogFooter, 
-  DialogHeader, 
-  DialogTitle 
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { 
-  Select, 
-  SelectContent, 
-  SelectItem, 
-  SelectTrigger, 
-  SelectValue 
-} from '@/components/ui/select'
-import { 
+import { useState, useEffect } from "react";
+import { supabase } from "@/lib/supabase/client";
+import CreateProjectModal from "./CreateProjectModal";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Separator } from "@/components/ui/separator";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   BuildingOfficeIcon,
   PlusIcon,
   PencilIcon,
@@ -35,234 +41,242 @@ import {
   ArchiveBoxIcon,
   FolderOpenIcon,
   ExclamationTriangleIcon,
-  CheckCircleIcon
-} from '@heroicons/react/24/outline'
-import { StarIcon as StarSolidIcon } from '@heroicons/react/24/solid'
+  CheckCircleIcon,
+} from "@heroicons/react/24/outline";
+import { StarIcon as StarSolidIcon } from "@heroicons/react/24/solid";
 
 const BUSINESS_TYPES = [
-  { value: 'e-commerce', label: 'E-commerce', icon: '🛒' },
-  { value: 'saas', label: 'SaaS', icon: '💻' },
-  { value: 'healthcare', label: 'Healthcare', icon: '🏥' },
-  { value: 'education', label: 'Education', icon: '🎓' },
-  { value: 'finance', label: 'Finance', icon: '💰' },
-  { value: 'real_estate', label: 'Real Estate', icon: '🏠' },
-  { value: 'food_beverage', label: 'Food & Beverage', icon: '🍽️' },
-  { value: 'retail', label: 'Retail', icon: '🏪' },
-  { value: 'consulting', label: 'Consulting', icon: '💼' },
-  { value: 'manufacturing', label: 'Manufacturing', icon: '🏭' },
-  { value: 'other', label: 'Other', icon: '🏢' }
-]
+  { value: "e-commerce", label: "E-commerce", icon: "🛒" },
+  { value: "saas", label: "SaaS", icon: "💻" },
+  { value: "healthcare", label: "Healthcare", icon: "🏥" },
+  { value: "education", label: "Education", icon: "🎓" },
+  { value: "finance", label: "Finance", icon: "💰" },
+  { value: "real_estate", label: "Real Estate", icon: "🏠" },
+  { value: "food_beverage", label: "Food & Beverage", icon: "🍽️" },
+  { value: "retail", label: "Retail", icon: "🏪" },
+  { value: "consulting", label: "Consulting", icon: "💼" },
+  { value: "manufacturing", label: "Manufacturing", icon: "🏭" },
+  { value: "other", label: "Other", icon: "🏢" },
+];
 
 export default function ProjectManager({ onProjectUpdate }) {
-  const [projects, setProjects] = useState([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [showCreateModal, setShowCreateModal] = useState(false)
-  const [showEditModal, setShowEditModal] = useState(false)
-  const [showDeleteModal, setShowDeleteModal] = useState(false)
-  const [editingProject, setEditingProject] = useState(null)
-  const [deletingProject, setDeletingProject] = useState(null)
-  const [actionLoading, setActionLoading] = useState(false)
+  const [projects, setProjects] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [editingProject, setEditingProject] = useState(null);
+  const [deletingProject, setDeletingProject] = useState(null);
+  const [actionLoading, setActionLoading] = useState(false);
 
   useEffect(() => {
-    fetchProjects()
-  }, [])
+    fetchProjects();
+  }, []);
 
   const fetchProjects = async () => {
     try {
-      setLoading(true)
-      setError(null)
-      
-      const { data: { session } } = await supabase.auth.getSession()
+      setLoading(true);
+      setError(null);
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
-        throw new Error('No session found')
+        throw new Error("No session found");
       }
 
-      const response = await fetch('/api/projects', {
+      const response = await fetch("/api/projects", {
         headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
 
       if (!response.ok) {
-        throw new Error('Failed to fetch projects')
+        throw new Error("Failed to fetch projects");
       }
 
-      const data = await response.json()
-      setProjects(data || [])
+      const data = await response.json();
+      setProjects(data || []);
     } catch (error) {
-      console.error('Error fetching projects:', error)
-      setError(error.message)
+      console.error("Error fetching projects:", error);
+      setError(error.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   const handleCreateProject = (newProject) => {
-    setProjects(prev => [newProject, ...prev])
+    setProjects((prev) => [newProject, ...prev]);
     if (onProjectUpdate) {
-      onProjectUpdate()
+      onProjectUpdate();
     }
-  }
+  };
 
   const handleEditProject = (project) => {
     setEditingProject({
       id: project.id,
       name: project.name,
-      description: project.description || '',
-      businessType: project.businessType
-    })
-    setShowEditModal(true)
-  }
+      description: project.description || "",
+      businessType: project.businessType,
+    });
+    setShowEditModal(true);
+  };
 
   const handleUpdateProject = async () => {
-    if (!editingProject) return
+    if (!editingProject) return;
 
     try {
-      setActionLoading(true)
-      
-      const { data: { session } } = await supabase.auth.getSession()
+      setActionLoading(true);
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
-        throw new Error('No session found')
+        throw new Error("No session found");
       }
 
       const response = await fetch(`/api/projects/${editingProject.id}`, {
-        method: 'PUT',
+        method: "PUT",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
           name: editingProject.name.trim(),
           description: editingProject.description.trim() || null,
-          businessType: editingProject.businessType
-        })
-      })
+          businessType: editingProject.businessType,
+        }),
+      });
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to update project')
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to update project");
       }
 
-      const updatedProject = await response.json()
-      
-      setProjects(prev => 
-        prev.map(p => p.id === updatedProject.id ? updatedProject : p)
-      )
-      
-      setShowEditModal(false)
-      setEditingProject(null)
-      
+      const updatedProject = await response.json();
+
+      setProjects((prev) =>
+        prev.map((p) => (p.id === updatedProject.id ? updatedProject : p))
+      );
+
+      setShowEditModal(false);
+      setEditingProject(null);
+
       if (onProjectUpdate) {
-        onProjectUpdate()
+        onProjectUpdate();
       }
     } catch (error) {
-      console.error('Error updating project:', error)
-      setError(error.message)
+      console.error("Error updating project:", error);
+      setError(error.message);
     } finally {
-      setActionLoading(false)
+      setActionLoading(false);
     }
-  }
+  };
 
   const handleDeleteProject = async () => {
-    if (!deletingProject) return
+    if (!deletingProject) return;
 
     try {
-      setActionLoading(true)
-      
-      const { data: { session } } = await supabase.auth.getSession()
+      setActionLoading(true);
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
-        throw new Error('No session found')
+        throw new Error("No session found");
       }
 
       const response = await fetch(`/api/projects/${deletingProject.id}`, {
-        method: 'DELETE',
+        method: "DELETE",
         headers: {
-          'Authorization': `Bearer ${session.access_token}`
-        }
-      })
+          Authorization: `Bearer ${session.access_token}`,
+        },
+      });
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to delete project')
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to delete project");
       }
 
-      setProjects(prev => prev.filter(p => p.id !== deletingProject.id))
-      setShowDeleteModal(false)
-      setDeletingProject(null)
-      
+      setProjects((prev) => prev.filter((p) => p.id !== deletingProject.id));
+      setShowDeleteModal(false);
+      setDeletingProject(null);
+
       if (onProjectUpdate) {
-        onProjectUpdate()
+        onProjectUpdate();
       }
     } catch (error) {
-      console.error('Error deleting project:', error)
-      setError(error.message)
+      console.error("Error deleting project:", error);
+      setError(error.message);
     } finally {
-      setActionLoading(false)
+      setActionLoading(false);
     }
-  }
+  };
 
   const handleSetDefault = async (projectId) => {
     try {
-      setActionLoading(true)
-      
-      const { data: { session } } = await supabase.auth.getSession()
+      setActionLoading(true);
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       if (!session) {
-        throw new Error('No session found')
+        throw new Error("No session found");
       }
 
       const response = await fetch(`/api/projects/${projectId}`, {
-        method: 'PUT',
+        method: "PUT",
         headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          isDefault: true
-        })
-      })
+          isDefault: true,
+        }),
+      });
 
       if (!response.ok) {
-        const errorData = await response.json()
-        throw new Error(errorData.error || 'Failed to set default project')
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Failed to set default project");
       }
 
-      const updatedProject = await response.json()
-      
+      const updatedProject = await response.json();
+
       // Update projects list - remove default from others and set on selected
-      setProjects(prev => 
-        prev.map(p => ({
+      setProjects((prev) =>
+        prev.map((p) => ({
           ...p,
-          isDefault: p.id === projectId
+          isDefault: p.id === projectId,
         }))
-      )
-      
+      );
+
       if (onProjectUpdate) {
-        onProjectUpdate()
+        onProjectUpdate();
       }
     } catch (error) {
-      console.error('Error setting default project:', error)
-      setError(error.message)
+      console.error("Error setting default project:", error);
+      setError(error.message);
     } finally {
-      setActionLoading(false)
+      setActionLoading(false);
     }
-  }
+  };
 
   const getBusinessTypeIcon = (businessType) => {
-    const type = BUSINESS_TYPES.find(t => t.value === businessType)
-    return type ? type.icon : '🏢'
-  }
+    const type = BUSINESS_TYPES.find((t) => t.value === businessType);
+    return type ? type.icon : "🏢";
+  };
 
   const formatBusinessType = (businessType) => {
-    const type = BUSINESS_TYPES.find(t => t.value === businessType)
-    return type ? type.label : 'Other'
-  }
+    const type = BUSINESS_TYPES.find((t) => t.value === businessType);
+    return type ? type.label : "Other";
+  };
 
   const getFeedbackCount = (project) => {
     // This would normally come from the API response
     // For now, return a placeholder
-    return 0 // project.feedbackCount || 0
-  }
+    return 0; // project.feedbackCount || 0
+  };
 
   if (loading) {
     return (
@@ -274,7 +288,7 @@ export default function ProjectManager({ onProjectUpdate }) {
           </div>
         </CardContent>
       </Card>
-    )
+    );
   }
 
   return (
@@ -328,13 +342,15 @@ export default function ProjectManager({ onProjectUpdate }) {
                 <FolderOpenIcon className="h-6 w-6 text-blue-700" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-gray-900">{projects.length}</p>
+                <p className="text-2xl font-bold text-gray-900">
+                  {projects.length}
+                </p>
                 <p className="text-sm text-gray-600">Total Projects</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
@@ -343,14 +359,14 @@ export default function ProjectManager({ onProjectUpdate }) {
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-900">
-                  {projects.filter(p => p.isDefault).length}
+                  {projects.filter((p) => p.isDefault).length}
                 </p>
                 <p className="text-sm text-gray-600">Default Project</p>
               </div>
             </div>
           </CardContent>
         </Card>
-        
+
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center gap-4">
@@ -375,12 +391,10 @@ export default function ProjectManager({ onProjectUpdate }) {
             <div className="text-6xl mb-4">📁</div>
             <h3 className="text-xl font-semibold mb-2">No Projects Yet</h3>
             <p className="text-muted-foreground text-center mb-6">
-              Create your first project to start organizing your feedback collection.
+              Create your first project to start organizing your feedback
+              collection.
             </p>
-            <Button
-              onClick={() => setShowCreateModal(true)}
-              className="gap-2"
-            >
+            <Button onClick={() => setShowCreateModal(true)} className="gap-2">
               <PlusIcon className="h-4 w-4" />
               Create Your First Project
             </Button>
@@ -389,7 +403,10 @@ export default function ProjectManager({ onProjectUpdate }) {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {projects.map((project) => (
-            <Card key={project.id} className="hover:shadow-md transition-shadow">
+            <Card
+              key={project.id}
+              className="hover:shadow-md transition-shadow"
+            >
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div className="flex items-start gap-3">
@@ -404,7 +421,7 @@ export default function ProjectManager({ onProjectUpdate }) {
                         )}
                       </CardTitle>
                       <CardDescription className="mt-1">
-                        {project.description || 'No description provided'}
+                        {project.description || "No description provided"}
                       </CardDescription>
                     </div>
                   </div>
@@ -421,8 +438,8 @@ export default function ProjectManager({ onProjectUpdate }) {
                       variant="ghost"
                       size="sm"
                       onClick={() => {
-                        setDeletingProject(project)
-                        setShowDeleteModal(true)
+                        setDeletingProject(project);
+                        setShowDeleteModal(true);
                       }}
                       title="Delete project"
                       className="text-red-600 hover:text-red-700 hover:bg-red-50"
@@ -437,7 +454,8 @@ export default function ProjectManager({ onProjectUpdate }) {
                   {/* Badges */}
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge className="bg-purple-100 text-purple-700 hover:bg-purple-200">
-                      {getBusinessTypeIcon(project.businessType)} {formatBusinessType(project.businessType)}
+                      {getBusinessTypeIcon(project.businessType)}{" "}
+                      {formatBusinessType(project.businessType)}
                     </Badge>
                     {project.isDefault && (
                       <Badge className="bg-amber-100 text-amber-700 hover:bg-amber-200">
@@ -451,8 +469,14 @@ export default function ProjectManager({ onProjectUpdate }) {
 
                   {/* Stats */}
                   <div className="text-sm text-gray-600 space-y-1">
-                    <p>📅 Created: {new Date(project.createdAt).toLocaleDateString()}</p>
-                    <p>🔄 Updated: {new Date(project.updatedAt).toLocaleDateString()}</p>
+                    <p>
+                      📅 Created:{" "}
+                      {new Date(project.createdAt).toLocaleDateString()}
+                    </p>
+                    <p>
+                      🔄 Updated:{" "}
+                      {new Date(project.updatedAt).toLocaleDateString()}
+                    </p>
                   </div>
 
                   <Separator />
@@ -504,7 +528,7 @@ export default function ProjectManager({ onProjectUpdate }) {
               Update your project information and settings.
             </DialogDescription>
           </DialogHeader>
-          
+
           {editingProject && (
             <div className="space-y-4">
               <div className="space-y-2">
@@ -512,36 +536,42 @@ export default function ProjectManager({ onProjectUpdate }) {
                 <Input
                   id="edit-name"
                   value={editingProject.name}
-                  onChange={(e) => setEditingProject(prev => ({
-                    ...prev,
-                    name: e.target.value
-                  }))}
+                  onChange={(e) =>
+                    setEditingProject((prev) => ({
+                      ...prev,
+                      name: e.target.value,
+                    }))
+                  }
                   placeholder="Enter project name"
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label htmlFor="edit-description">Description</Label>
                 <Textarea
                   id="edit-description"
                   value={editingProject.description}
-                  onChange={(e) => setEditingProject(prev => ({
-                    ...prev,
-                    description: e.target.value
-                  }))}
+                  onChange={(e) =>
+                    setEditingProject((prev) => ({
+                      ...prev,
+                      description: e.target.value,
+                    }))
+                  }
                   placeholder="Enter project description"
                   rows={3}
                 />
               </div>
-              
+
               <div className="space-y-2">
                 <Label>Business Type</Label>
                 <Select
                   value={editingProject.businessType}
-                  onValueChange={(value) => setEditingProject(prev => ({
-                    ...prev,
-                    businessType: value
-                  }))}
+                  onValueChange={(value) =>
+                    setEditingProject((prev) => ({
+                      ...prev,
+                      businessType: value,
+                    }))
+                  }
                 >
                   <SelectTrigger>
                     <SelectValue />
@@ -560,7 +590,7 @@ export default function ProjectManager({ onProjectUpdate }) {
               </div>
             </div>
           )}
-          
+
           <DialogFooter>
             <Button
               variant="outline"
@@ -573,7 +603,7 @@ export default function ProjectManager({ onProjectUpdate }) {
               onClick={handleUpdateProject}
               disabled={actionLoading || !editingProject?.name.trim()}
             >
-              {actionLoading ? 'Updating...' : 'Update Project'}
+              {actionLoading ? "Updating..." : "Update Project"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -588,10 +618,12 @@ export default function ProjectManager({ onProjectUpdate }) {
               Delete Project
             </DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete "{deletingProject?.name}"? This action cannot be undone and will permanently remove all associated feedback.
+              Are you sure you want to delete "{deletingProject?.name}"? This
+              action cannot be undone and will permanently remove all associated
+              feedback.
             </DialogDescription>
           </DialogHeader>
-          
+
           <DialogFooter>
             <Button
               variant="outline"
@@ -605,11 +637,11 @@ export default function ProjectManager({ onProjectUpdate }) {
               onClick={handleDeleteProject}
               disabled={actionLoading}
             >
-              {actionLoading ? 'Deleting...' : 'Delete Project'}
+              {actionLoading ? "Deleting..." : "Delete Project"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }

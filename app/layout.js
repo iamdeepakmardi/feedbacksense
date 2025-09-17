@@ -1,8 +1,8 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/next';
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -16,7 +16,8 @@ const geistMono = Geist_Mono({
 
 export const metadata = {
   title: "FeedbackSense - Customer Feedback Analytics",
-  description: "Transform customer feedback into actionable insights with AI-powered sentiment analysis",
+  description:
+    "Transform customer feedback into actionable insights with AI-powered sentiment analysis",
 };
 
 export default function RootLayout({ children }) {

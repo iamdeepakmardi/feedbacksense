@@ -20,7 +20,7 @@ model Project {
   settings      Json?           @default("{}")
   createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt     DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  
+
   user          Profile         @relation(fields: [userId], references: [id], onDelete: Cascade)
   feedback      Feedback[]
   categories    Category[]
@@ -47,22 +47,26 @@ The following models have been updated to include optional `projectId` fields:
 ## Key Features
 
 ### 1. Backward Compatibility
+
 - All `projectId` fields are optional (nullable)
 - Existing data remains accessible without projects
 - Default projects are created for existing users during migration
 
 ### 2. Security
+
 - UUID primary keys for enhanced security
 - Proper foreign key constraints with CASCADE/SET NULL rules
 - User-based access control maintained
 
 ### 3. Performance
+
 - Comprehensive indexing strategy:
   - Individual indexes on `projectId` fields
   - Composite indexes on `(userId, projectId)` for efficient queries
   - Unique constraints where appropriate
 
 ### 4. Data Integrity
+
 - Foreign key relationships with appropriate CASCADE rules
 - Unique constraints to prevent duplicate project names per user
 - Proper constraint handling for categories within projects
@@ -102,6 +106,7 @@ node scripts/migrate-projects-feature.js rollback
 ### Cascade Rules
 
 - **Project deletion**: Uses `SET NULL` for related data
+
   - Feedback, categories, export history, and templates remain but lose project association
   - Prevents accidental data loss
 
@@ -143,9 +148,9 @@ const project = await prisma.project.create({
     description: "Feedback for our mobile application",
     settings: {
       autoCategorizationEnabled: true,
-      defaultCategory: "bug"
-    }
-  }
+      defaultCategory: "bug",
+    },
+  },
 });
 ```
 
@@ -156,12 +161,12 @@ const project = await prisma.project.create({
 const projectFeedback = await prisma.feedback.findMany({
   where: {
     userId: user.id,
-    projectId: project.id
+    projectId: project.id,
   },
   include: {
     project: true,
-    notes: true
-  }
+    notes: true,
+  },
 });
 
 // Get all projects for a user with their feedback counts
@@ -171,10 +176,10 @@ const userProjects = await prisma.project.findMany({
     _count: {
       select: {
         feedback: true,
-        categories: true
-      }
-    }
-  }
+        categories: true,
+      },
+    },
+  },
 });
 ```
 
@@ -187,9 +192,9 @@ const allUserFeedback = await prisma.feedback.findMany({
     userId: user.id,
     OR: [
       { projectId: project.id },
-      { projectId: null } // Include legacy data without projects
-    ]
-  }
+      { projectId: null }, // Include legacy data without projects
+    ],
+  },
 });
 ```
 

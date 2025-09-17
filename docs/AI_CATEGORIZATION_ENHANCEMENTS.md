@@ -19,23 +19,24 @@ The enhanced AI categorization system provides:
 **Location**: `components/CategoryManager.js`
 
 **Features**:
+
 - Create custom feedback categories with descriptions and keywords
 - Import/export category configurations
 - Activate/deactivate categories
 - Visual category management with color coding
 
 **Usage**:
+
 ```jsx
-import CategoryManager from '@/components/CategoryManager'
+import CategoryManager from "@/components/CategoryManager";
 
 function AdminPanel() {
-  return (
-    <CategoryManager onCategoryUpdate={handleCategoryUpdate} />
-  )
+  return <CategoryManager onCategoryUpdate={handleCategoryUpdate} />;
 }
 ```
 
 **Default Categories**:
+
 - Feature Request
 - Bug Report
 - Shipping Complaint
@@ -50,6 +51,7 @@ function AdminPanel() {
 **Location**: `lib/geminiAI.js`
 
 **Improvements**:
+
 - Dynamic category loading from custom categories
 - Enhanced confidence scoring with multiple factors
 - Detailed reasoning and key indicators
@@ -57,6 +59,7 @@ function AdminPanel() {
 - Fallback categorization using custom keywords
 
 **Enhanced Response Format**:
+
 ```javascript
 {
   category: "bug_report",
@@ -73,6 +76,7 @@ function AdminPanel() {
 **Location**: `components/BulkRecategorization.js`
 
 **Features**:
+
 - Select multiple feedback items for processing
 - Bulk AI re-analysis
 - Bulk category assignment
@@ -80,6 +84,7 @@ function AdminPanel() {
 - Error handling and retry logic
 
 **Operations**:
+
 - **Re-analyze with AI**: Runs enhanced AI categorization on selected items
 - **Assign Category**: Manually assigns a category to multiple items
 
@@ -88,6 +93,7 @@ function AdminPanel() {
 **Location**: `components/FeedbackList.js`
 
 **Enhancements**:
+
 - View mode toggle (List/Bulk Actions)
 - Enhanced confidence display with method indicators
 - Key indicators tooltip
@@ -95,6 +101,7 @@ function AdminPanel() {
 - Classification history tracking
 
 **Confidence Indicators**:
+
 - 🤖 AI Enhanced classification
 - 🔤 Keyword-based fallback
 - 📊 Statistical classification
@@ -105,6 +112,7 @@ function AdminPanel() {
 **Location**: `components/AIPerformanceMetrics.js`
 
 **Analytics**:
+
 - Overall AI accuracy rate
 - Confidence distribution charts
 - Classification method breakdown
@@ -134,6 +142,7 @@ Categories are stored in localStorage with the following structure:
 ### AI Configuration
 
 Environment variables required:
+
 ```env
 GOOGLE_GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-1.5-flash
@@ -144,6 +153,7 @@ GEMINI_MODEL=gemini-1.5-flash
 ### Enhanced Feedback Update
 
 The feedback update API now supports:
+
 - Manual override tracking
 - Bulk operations
 - Re-analysis triggers
@@ -180,6 +190,7 @@ POST /api/feedback/reanalyze
 ### Confidence Scoring
 
 Enhanced confidence calculation considers:
+
 - Keyword match quality and specificity
 - Multiple keyword matches
 - Context clarity
@@ -215,6 +226,7 @@ Enhanced confidence calculation considers:
 ### Improvement Suggestions
 
 The system automatically generates suggestions based on performance patterns:
+
 - Low confidence with high error rates → Improve keyword definitions
 - High confidence with errors → Review category overlaps
 - Overall low confidence → Refine category descriptions
@@ -246,12 +258,14 @@ The system automatically generates suggestions based on performance patterns:
 
 ### Common Issues
 
-1. **Low AI Confidence**: 
+1. **Low AI Confidence**:
+
    - Review and improve category keywords
    - Ensure category descriptions are detailed
    - Check for keyword overlaps
 
 2. **Bulk Operation Failures**:
+
    - Check API rate limits
    - Verify network connectivity
    - Review error logs for specific issues
@@ -281,6 +295,7 @@ The system automatically generates suggestions based on performance patterns:
 ### Extensibility
 
 The system is designed for easy extension:
+
 - Plugin architecture for new classification methods
 - Configurable confidence algorithms
 - Customizable analytics dashboards
