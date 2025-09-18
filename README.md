@@ -10,7 +10,7 @@ This project is open source and available under the [MIT License](LICENSE).
 
 ## 🖼️ Images
 
-![App Screenshot](https://via.placeholder.com/900x400.png?text=FeedbackSense+Screenshot)
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/7a70995e-306c-4149-b275-45e526848c73" />
 
 ## 📋 Features
 
